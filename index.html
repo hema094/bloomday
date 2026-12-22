@@ -137,7 +137,7 @@ main{margin:0;padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
 .cal.week .day{min-height:64px}
 .ev{font-size:.6rem}
 }
-@media (max-width:359px){.habits{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:479px){.habits{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.cloud,.sway,.liquid svg,.bloom-new{animation:none}}
 </style>
 </head>
@@ -275,39 +275,79 @@ function seed() {
     money: { budgets: {}, tx: [] }, books: [], focus: { trees: [], run: null }, vision: { phrase: '', items: [] }, notes: [], resets: {}
   };
 }
-/* Fill missing parts and strip anything unsafe from stored or imported data. */
+/* Fill missing parts and strip anything unsafe or malformed from stored or imported data. Must never throw. */
+const LINKS = { water: ['counter'], sleep: ['counter'], read: ['pages', 'counter'], journal: ['check'], nospend: ['check'], deep: ['timer'], meditate: ['timer'] };
 function normalize(d) {
   const base = seed();
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
-  const safeId = v => /^[\w-]{1,40}$/.test(v) ? v : uid();
-  const safeColor = v => /^#[0-9a-f]{6}$/i.test(v) ? v : COLORS[0];
-  const safeDate = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : today();
+  const list = v => Array.isArray(v) ? v : [];
+  const arr = v => list(v).filter(x => x && typeof x === 'object' && !Array.isArray(x));
+  const str = v => typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
+  const n = (v, def = 0) => typeof v === 'number' || typeof v === 'string' ? num(v, def) : def;
+  const pos = v => Math.max(0, n(v));
+  const isId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) && !(v in {});
+  const isDate = v => typeof v === 'string' && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v);
+  const safeDate = v => isDate(v) ? v : today();
+  const safeColor = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : COLORS[0];
+  /* objects with a valid, unique id */
+  const records = (v, seen = new Set()) => arr(v).map(x => {
+    let id = isId(x.id) ? x.id : uid();
+    while (seen.has(id)) id = uid();
+    seen.add(id);
+    return { ...x, id };
+  });
+  const byDate = (v, fn) => Object.fromEntries(Object.entries(obj(v)).filter(([k]) => isDate(k)).map(([k, x]) => [k, fn(x)]));
+  const byId = (v, fn) => Object.fromEntries(Object.entries(obj(v)).filter(([k]) => isId(k)).map(([k, x]) => [k, fn(x)]).filter(([, x]) => x !== null));
+  const texts = v => Array.from(list(v).slice(0, 3), str);
+
   d = obj(d);
   const s = { ...base, v: 1 };
-  s.settings = { ...base.settings, ...obj(d.settings) };
-  const st = s.settings;
+  const st = s.settings = { ...base.settings, ...obj(d.settings) };
   st.lang = st.lang === 'ar' ? 'ar' : 'en';
-  st.currency = /^[A-Z]{3}$/.test(st.currency) ? st.currency : 'EGP';
+  st.currency = typeof st.currency === 'string' && /^[A-Z]{3}$/.test(st.currency) ? st.currency : 'EGP';
   st.weekStart = [6,0,1].includes(st.weekStart) ? st.weekStart : 6;
   st.night = ['auto','on','off'].includes(st.night) ? st.night : 'auto';
-  st.name = String(st.name || '');
-  if (Array.isArray(d.habits)) s.habits = arr(d.habits).map(h => ({
-    ...h, id: safeId(h.id), color: safeColor(h.color), name: String(h.name || ''), nameAr: String(h.nameAr || h.name || ''),
-    type: ['check','counter','timer','pages'].includes(h.type) ? h.type : 'check', goal: Math.max(0.5, num(h.goal, 1)), step: Math.max(0.5, num(h.step, 1)),
-    area: AREAS[h.area] ? h.area : 'health', days: Array.isArray(h.days) && h.days.length ? h.days.map(Number) : [0,1,2,3,4,5,6], created: safeDate(h.created)
-  }));
-  for (const k of ['log','done','timers','top','sched','resets']) s[k] = obj(d[k]);
-  for (const k of ['events','goals','countdowns','journal','books','notes']) s[k] = arr(d[k]).map(x => ({ ...x, id: safeId(x.id) }));
-  s.events.forEach(e => { e.color = safeColor(e.color); e.date = safeDate(e.date); });
-  s.books.forEach(b => { b.color = safeColor(b.color); b.pages = num(b.pages); b.total = num(b.total, 1); });
-  s.journal.forEach(j => j.date = safeDate(j.date));
-  s.countdowns.forEach(c => c.date = safeDate(c.date));
-  s.goals.forEach(g => { g.cur = num(g.cur); g.target = num(g.target, 100); g.year = num(g.year, new Date().getFullYear()); });
-  s.money = { budgets: obj(obj(d.money).budgets), tx: arr(obj(d.money).tx).map(x => ({ ...x, id: safeId(x.id), date: safeDate(x.date), amount: num(x.amount) })) };
-  s.focus = { trees: arr(obj(d.focus).trees), run: obj(d.focus).run || null };
+  st.name = str(st.name);
+
+  if (Array.isArray(d.habits)) {
+    const links = new Set();
+    s.habits = records(d.habits).map(h => {
+      const days = [...new Set(list(h.days).map(x => n(x, -1)))].filter(x => Number.isInteger(x) && x >= 0 && x <= 6);
+      const link = has(LINKS, str(h.link)) && !links.has(h.link) ? h.link : '';
+      if (link) links.add(link);
+      return { id: h.id, name: str(h.name), nameAr: str(h.nameAr) || str(h.name), color: safeColor(h.color), link,
+        icon: HABIT_ICONS.includes(h.icon) ? h.icon : 'leaf', unit: str(h.unit), unitAr: str(h.unitAr),
+        type: ['check','counter','timer','pages'].includes(h.type) ? h.type : 'check', goal: Math.max(0.5, n(h.goal, 1)), step: Math.max(0.5, n(h.step, 1)),
+        area: has(AREAS, str(h.area)) ? h.area : 'health', days: days.length ? days : [0,1,2,3,4,5,6], created: safeDate(h.created) };
+    });
+  }
+  s.log = byDate(d.log, day => byId(day, pos));
+  s.done = byDate(d.done, day => byId(day, x => x ? true : null));
+  s.timers = byId(d.timers, t => isDate(obj(t).date) && n(t.start) > 0 ? { start: Math.min(n(t.start), Date.now()), date: t.date } : null);
+  s.top = byDate(d.top, day => Array.from(list(day).slice(0, 3), x => ({ t: str(obj(x).t), done: !!obj(x).done })));
+  s.sched = byDate(d.sched, day => records(day).map(x => ({ id: x.id, time: str(x.time), text: str(x.text), done: !!x.done })));
+  s.resets = byDate(d.resets, r => ({ answers: texts(obj(r).answers), top: texts(obj(r).top) }));
+
+  s.events = records(d.events).map(e => ({ id: e.id, title: str(e.title), date: safeDate(e.date), time: str(e.time), color: safeColor(e.color) }));
+  s.goals = records(d.goals).map(g => ({ id: g.id, title: str(g.title), area: has(AREAS, str(g.area)) ? g.area : 'health', cur: pos(g.cur), target: n(g.target, 100) > 0 ? n(g.target, 100) : 100, year: n(g.year, new Date().getFullYear()) }));
+  s.countdowns = records(d.countdowns).map(c => ({ id: c.id, title: str(c.title), date: safeDate(c.date) }));
+  s.journal = records(d.journal).map(j => ({ id: j.id, date: safeDate(j.date), mood: [0,1,2,3,4].includes(n(j.mood, 2)) ? n(j.mood, 2) : 2, text: str(j.text) }));
+  s.books = records(d.books).map(b => { const total = Math.max(1, n(b.total, 1)); return { id: b.id, title: str(b.title), author: str(b.author), total, pages: Math.min(total, pos(b.pages)), color: safeColor(b.color) }; });
+  s.notes = records(d.notes).map(x => ({ id: x.id, title: str(x.title), text: str(x.text), updated: n(x.updated) }));
+
+  const m = obj(d.money);
+  s.money = {
+    budgets: Object.fromEntries(Object.entries(obj(m.budgets)).filter(([k]) => /^20\d\d-(0[1-9]|1[0-2])$/.test(k)).map(([k, x]) => [k, pos(x)])),
+    tx: records(m.tx).map(x => ({ id: x.id, date: safeDate(x.date), type: x.type === 'income' ? 'income' : 'expense', amount: pos(x.amount), cat: str(x.cat), note: str(x.note) }))
+  };
+  const f = obj(d.focus), run = obj(f.run);
+  s.focus = {
+    trees: arr(f.trees).map((t, i) => ({ date: safeDate(t.date), minutes: pos(t.minutes), kind: Math.floor(pos(n(t.kind, i))) % 4 })),
+    run: n(run.start) > 0 && n(run.minutes) > 0 && n(run.minutes) <= 600 ? { start: Math.min(n(run.start), Date.now()), minutes: n(run.minutes) } : null
+  };
   const v = obj(d.vision);
-  s.vision = { phrase: String(v.phrase || ''), items: arr(v.items).map(x => ({ id: safeId(x.id), caption: String(x.caption || ''), color: safeColor(x.color),
+  s.vision = { phrase: str(v.phrase), items: records(v.items).map(x => ({ id: x.id, caption: str(x.caption), color: safeColor(x.color),
     img: typeof x.img === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(x.img) ? x.img : '' })) };
   return s;
 }
@@ -670,7 +710,11 @@ function render() {
   chrome();
   const el = document.activeElement, m = $('#main');
   const focusKey = el && m.contains(el) && el.dataset.act ? ['act','id','d','n','i','m','p'].filter(k => el.dataset[k] != null).map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('') : '';
+  const keep = ui.shown === ui.view ? $('.heat', m)?.scrollLeft : null;
   m.innerHTML = V[ui.view]();
+  ui.shown = ui.view;
+  const heat = ui.view === 'habits' && $('.heat', m);
+  if (heat) heat.scrollLeft = keep ?? heat.scrollWidth;
   if (focusKey) $(focusKey, m)?.focus({ preventScroll: true });
   animateFills();
   justBloomed.clear();
@@ -695,7 +739,7 @@ function confirmBox(text, yes, onYes) {
   $('#yes').onclick = () => { closeDialog(); onYes(); };
 }
 /* generic add / edit form */
-function form(title, fields, onSave, onDelete) {
+function form(title, fields, onSave, onDelete, deleteText) {
   const field = f => {
     const [name, label, type, val, opts] = f;
     if (type === 'select') return `<label class="f">${label}<select name="${name}">${opts.map(o => `<option value="${o[0]}" ${String(o[0]) === String(val) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
@@ -714,7 +758,7 @@ function form(title, fields, onSave, onDelete) {
     for (const [name, , type] of fields) v[name] = type === 'days' ? data.getAll(name).map(Number) : data.get(name);
     if (await onSave(v) !== false) { closeDialog(); commit(); }
   };
-  if (onDelete) $('#del').onclick = () => confirmBox(L('Delete this?', 'هل تريد الحذف؟'), L('Delete', 'حذف'), () => { onDelete(); commit(); });
+  if (onDelete) $('#del').onclick = () => confirmBox(deleteText || L('Delete this?', 'هل تريد الحذف؟'), L('Delete', 'حذف'), () => { onDelete(); commit(); });
 }
 /* add or edit one record in a list */
 function crud(list, id, title, fields, defaults, check) {
@@ -728,6 +772,31 @@ function crud(list, id, title, fields, defaults, check) {
 const need = k => v => String(v[k]).trim() ? '' : L('Please fill in the name.', 'من فضلك اكتب الاسم.');
 const needDate = (k, d) => v => need(k)(v) || (v[d] ? '' : L('Please pick a date.', 'من فضلك اختر تاريخًا.'));
 const areaOpts = () => Object.keys(AREAS).map(a => [a, area(a)]);
+
+const LINK_WARNING = {
+  water: ['The Water screen uses this habit. Delete it anyway?', 'شاشة الماء تستخدم هذه العادة. هل تريد حذفها؟'],
+  sleep: ['The Sleep screen uses this habit. Delete it anyway?', 'شاشة النوم تستخدم هذه العادة. هل تريد حذفها؟'],
+  read: ['The Library adds pages to this habit. Delete it anyway?', 'المكتبة تضيف الصفحات إلى هذه العادة. هل تريد حذفها؟'],
+  journal: ['Journal entries tick this habit. Delete it anyway?', 'كتابة اليوميات تسجل هذه العادة. هل تريد حذفها؟'],
+  nospend: ['The Money screen counts this habit. Delete it anyway?', 'شاشة المال تحسب هذه العادة. هل تريد حذفها؟'],
+  deep: ['Focus sessions count toward this habit. Delete it anyway?', 'جلسات التركيز تُحتسب في هذه العادة. هل تريد حذفها؟'],
+  meditate: ['Breathing time counts toward this habit. Delete it anyway?', 'وقت التنفس يُحتسب في هذه العادة. هل تريد حذفها؟']
+};
+/* move saved daily values between a habit and its screen's placeholder, so history follows the link */
+function moveLog(from, to) {
+  for (const day of Object.values(S.log)) if (day[from] != null) { day[to] = day[from]; delete day[from]; }
+}
+function relink(h) {
+  const clean = s => s.trim().toLowerCase();
+  const orig = seed().habits.find(x => x.link && [x.name, x.nameAr].some(n => clean(n) === clean(h.name)));
+  if (!orig || byLink(orig.link)) return;
+  if (!LINKS[orig.link].includes(h.type)) { toast(L('Saved, but not connected: it needs the same type as the original habit.', 'تم الحفظ دون ربط: يجب أن يكون النوع مثل العادة الأصلية.')); return; }
+  Object.assign(h, { link: orig.link, unit: orig.unit, unitAr: orig.unitAr });
+  moveLog('_' + orig.link, h.id);
+  for (const d in S.log) if (S.log[d][h.id] >= target(h)) (S.done[d] ||= {})[h.id] = true;
+  const first = Object.keys(S.log).filter(d => S.log[d][h.id] != null).sort()[0];
+  if (first && first < h.created) h.created = first;
+}
 
 function habitForm(id) {
   const h = S.habits.find(x => x.id === id);
@@ -750,8 +819,13 @@ function habitForm(id) {
       if (v.type !== h.type) { delete S.timers[h.id]; h.unit = h.unitAr = ''; if (S.log[today()]) delete S.log[today()][h.id]; }
       Object.assign(h, v);
       markDone(h, today(), h.type === 'check' ? isDone(h, today()) : rawVal(h.id, today()) >= target(h));
-    } else S.habits.push({ ...v, name, nameAr: name, id: uid(), link: '', unit: '', unitAr: '', created: today() });
-  }, h ? () => { S.habits = S.habits.filter(x => x !== h); delete S.timers[h.id]; } : null);
+    } else {
+      const added = { ...v, name, nameAr: name, id: uid(), link: '', unit: '', unitAr: '', created: today() };
+      relink(added);
+      S.habits.push(added);
+    }
+  }, h ? () => { if (h.link) moveLog(h.id, '_' + h.link); S.habits = S.habits.filter(x => x !== h); delete S.timers[h.id]; } : null,
+  h?.link ? L(...LINK_WARNING[h.link]) : '');
 }
 function habitDetail(id) {
   const h = S.habits.find(x => x.id === id);
@@ -804,16 +878,25 @@ function stopBreath() {
   if (h && h.type === 'timer' && secs >= 16) { setVal(h.id, rawVal(h.id, today()) + secs); save(); toast(L('Added to Meditation.', 'أُضيف إلى التأمل.')); }
 }
 
+/* a timer left from an earlier day is credited only up to that day's midnight */
+function closeOldTimers() {
+  const t = today();
+  let changed = false;
+  for (const id in S.timers) {
+    const tm = S.timers[id];
+    if (tm.date < t) {
+      const midnight = parse(addDays(tm.date, 1)); midnight.setHours(0, 0, 0, 0);
+      if (S.habits.some(h => h.id === id)) stopTimer(id, midnight.getTime()); else delete S.timers[id];
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function tick() {
   const t = today();
   if (t !== day) { // midnight
-    for (const id in S.timers) {
-      const tm = S.timers[id];
-      if (tm.date < t) {
-        const midnight = parse(addDays(tm.date, 1)); midnight.setHours(0, 0, 0, 0);
-        stopTimer(id, midnight.getTime());
-      }
-    }
+    closeOldTimers();
     if (ui.planDate === day) ui.planDate = t;
     if (ui.calDate === day) ui.calDate = t;
     if (ui.month === day.slice(0, 7)) ui.month = t.slice(0, 7);
@@ -1018,6 +1101,8 @@ async function start() {
   if (V[fromHash()]) ui.view = fromHash();
   addEventListener('popstate', () => { if (ui.view === 'breathe') stopBreath(); closeDialog(); ui.view = V[fromHash()] ? fromHash() : 'today'; prevFill = {}; render(); });
   if (S.focus.run && Date.now() >= S.focus.run.start + S.focus.run.minutes * 60000) { finishFocus(); save(); }
+  if (closeOldTimers()) save();
+  justBloomed.clear();
   render();
   tick(); setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (!dlg().open && ui.view === 'today') render(); } });
