@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6f0">
+<title>BloomDay</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#fbf6f0;--card:#fffdfa;--ink:#3f3a52;--soft:#7b7590;--line:#ece3ee;--accent:#8f7cc4;--accent-ink:#fff;--pink:#f4b6c8;--peach:#f9cfa8;--mint:#b9e0cb;--sky:#bcd8f2;--lav:#d5c8f0;--butter:#f8e5a6;--shadow:0 6px 22px rgba(96,74,130,.09);
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,"Noto Naskh Arabic",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic",sans-serif}
+:root[data-theme=dark]{--bg:#1e1b2c;--card:#2a263c;--ink:#efeaf8;--soft:#b3abc9;--line:#3d3756;--accent:#b9a6ef;--accent-ink:#1e1b2c;--shadow:0 6px 22px rgba(0,0,0,.3)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+body{min-height:100vh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.25}
+h1{font-size:1.7rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+svg{display:block}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#side{position:fixed;inset-block:0;inset-inline-start:0;width:84px;background:var(--card);border-inline-end:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;z-index:5;scrollbar-width:none}
+.nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:76px;min-height:54px;flex:none;border-radius:16px;color:var(--soft);font-size:.68rem;line-height:1.2;text-align:center}
+.nav:hover{background:color-mix(in srgb,var(--lav) 30%,transparent)}
+.nav[aria-current=page]{background:color-mix(in srgb,var(--lav) 55%,transparent);color:var(--ink);font-weight:600}
+#bottom{display:none}
+main{margin-inline-start:84px;padding:22px clamp(14px,3vw,36px) 60px;max-width:1180px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.muted{color:var(--soft);font-size:.9rem}
+.btn{min-height:46px;min-width:46px;padding:9px 18px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.alt{background:color-mix(in srgb,var(--lav) 45%,transparent);color:var(--ink)}
+.btn.icon{padding:0;width:46px}
+.btn:active{transform:scale(.96)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 13px;min-height:46px;width:100%;min-width:0}
+input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--accent);flex:none}
+textarea{min-height:110px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--soft)}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:6px 14px;border-radius:99px;background:color-mix(in srgb,var(--butter) 55%,transparent);font-weight:600;font-size:.9rem}
+.scene{border-radius:26px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px}
+.scene svg{width:100%;height:auto}
+.cloud{animation:drift 60s linear infinite alternate}
+.cloud.b{animation-duration:85s;animation-delay:-30s}
+@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(90px)}}
+.sway{animation:sway 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.bloom-new{animation:pop .9s cubic-bezier(.2,1.6,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pop{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:1}}
+.habits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.habit{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);min-height:218px;display:flex}
+.liquid{position:absolute;inset-inline:0;bottom:0;background:var(--c);opacity:.28;transition:height .8s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.liquid svg{position:absolute;bottom:100%;left:0;width:200%;height:12px;fill:var(--c);animation:wave 6s linear infinite}
+@keyframes wave{to{transform:translateX(-50%)}}
+.hin{position:relative;padding:14px;display:flex;flex-direction:column;gap:8px;width:100%;min-width:0}
+.badge{width:44px;height:44px;border-radius:15px;background:var(--c);display:grid;place-items:center;color:#3f3a52;flex:none}
+.hname{font-family:var(--serif);font-weight:600;overflow-wrap:anywhere}
+.flame{font-size:.85rem;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.plant{width:56px;height:70px;flex:none}
+.ctrl{margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ctrl .btn.alt{background:color-mix(in srgb,var(--card) 80%,var(--c))}
+.val{font-weight:700;font-variant-numeric:tabular-nums;font-size:1.05rem;min-height:46px;padding:0 6px}
+.liquid[data-h="0"] svg{display:none}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--accent));transition:width .8s ease}
+.heat{overflow-x:auto;padding-bottom:4px}
+.heat div{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:3px;width:max-content}
+.heat i{border-radius:4px;background:var(--line)}
+.list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:16px;min-height:56px}
+.item .grow{overflow-wrap:anywhere}
+.done-t{text-decoration:line-through;color:var(--soft)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .dow{text-align:center;font-size:.75rem;color:var(--soft);overflow:hidden}
+.day{min-height:74px;border:1px solid var(--line);border-radius:14px;padding:5px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:start;background:var(--card);overflow:hidden}
+.cal.week .day{min-height:180px}
+.day.other{opacity:.4}
+.day.today{border:2px solid var(--accent)}
+.day.sel{background:color-mix(in srgb,var(--lav) 40%,var(--card))}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.dots i{width:7px;height:7px;border-radius:50%}
+.ev{font-size:.68rem;border-radius:6px;padding:0 4px;background:var(--c);color:#3f3a52;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{min-height:46px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);display:inline-flex;gap:7px;align-items:center}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--lav) 60%,transparent);border-color:var(--accent);font-weight:600}
+.moon-wrap{background:linear-gradient(#2d2a55,#564b84);border-radius:24px;padding:22px;color:#fff;text-align:center}
+.moon{-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;height:64px;width:100%}
+.moon::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:rgba(255,255,255,.25)}
+.moon::-moz-range-track{height:8px;border-radius:9px;background:rgba(255,255,255,.25)}
+.moon::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:56px;margin-top:-24px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Ccircle cx='28' cy='28' r='27' fill='%23fff3c4' opacity='.25'/%3E%3Cpath d='M36 44A19 19 0 1 1 30 9a15 15 0 0 0 6 35z' fill='%23ffe9a3'/%3E%3C/svg%3E")}
+.moon::-moz-range-thumb{width:56px;height:56px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath d='M36 44A19 19 0 1 1 30 9a15 15 0 0 0 6 35z' fill='%23ffe9a3'/%3E%3C/svg%3E")}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.big{font-size:2.4rem;font-family:var(--serif);font-variant-numeric:tabular-nums}
+.glassbtn{border-radius:30px;padding:8px}
+.water-level{transition:transform .9s cubic-bezier(.3,.9,.3,1)}
+.forest{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.breath{width:240px;height:240px;border-radius:50%;display:grid;place-items:center;position:relative}
+.breath i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,var(--sky),var(--lav));transform:scale(.55);transition:transform 4s ease-in-out}
+.breath span{position:relative;font-family:var(--serif);font-size:1.4rem;color:#3f3a52}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.vitem{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card);text-align:start;display:block;width:100%}
+.vitem img,.vitem svg{width:100%;height:150px;object-fit:cover}
+.vitem span{display:block;padding:8px 12px;overflow-wrap:anywhere;font-family:var(--serif)}
+.book{display:flex;gap:14px}
+.cover{width:54px;height:78px;border-radius:6px 10px 10px 6px;background:var(--c);border-inline-start:7px solid rgba(63,58,82,.25);flex:none}
+dialog{margin:auto;border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:20px;width:min(460px,calc(100vw - 24px));max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(30,20,60,.3)}
+dialog::backdrop{background:rgba(40,30,65,.45)}
+.sw{width:42px;height:42px;border-radius:50%;background:var(--c);border:3px solid transparent}
+.sw[aria-pressed=true],.pick[aria-pressed=true]{border-color:var(--accent)}
+.pick{width:46px;height:46px;border-radius:14px;border:3px solid transparent;background:var(--bg);display:grid;place-items:center}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.menu .nav{width:auto;min-height:72px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1000px){.habits{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:699px){
+#side{display:none}
+main{margin:0;padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+#bottom{display:flex;position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:5}
+#bottom .nav{width:auto;flex:1}
+#toast{bottom:90px}
+.hin{padding:12px 10px}
+.plant{width:40px;height:50px}
+.hname{font-size:.95rem}
+.val{font-size:.95rem;padding:0 2px;line-height:1.2}
+.day{min-height:60px;padding:3px;border-radius:10px}
+.cal{gap:3px}
+.cal.week{grid-template-columns:minmax(0,1fr)}
+.cal.week .dow{display:none}
+.cal.week .day{min-height:64px}
+.ev{font-size:.6rem}
+}
+@media (max-width:359px){.habits{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.cloud,.sway,.liquid svg,.bloom-new{animation:none}}
+</style>
+</head>
+<body>
+<nav id="side" aria-label="Main"></nav>
+<main id="main"></main>
+<nav id="bottom" aria-label="Main"></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<noscript>BloomDay needs JavaScript.</noscript>
+<script>
+'use strict';
+/* ============ storage (swap this object to add cloud sync later) ============ */
+const Store = {
+  db: null,
+  open() {
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open('bloomday', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { this.db = r.result; res(); };
+        r.onerror = () => res();
+      } catch (e) { res(); }
+    });
+  },
+  async load() {
+    await this.open();
+    if (this.db) {
+      const v = await new Promise(res => {
+        const q = this.db.transaction('kv').objectStore('kv').get('state');
+        q.onsuccess = () => res(q.result); q.onerror = () => res(null);
+      });
+      if (v) return v;
+    }
+    try { return JSON.parse(localStorage.getItem('bloomday')); } catch (e) { return null; }
+  },
+  save(state) {
+    const fail = () => toast(L('Could not save. Storage may be full.', 'تعذّر الحفظ. قد تكون المساحة ممتلئة.'));
+    if (this.db) {
+      try {
+        const tx = this.db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(state, 'state');
+        tx.onerror = tx.onabort = fail;
+      } catch (e) { fail(); }
+    } else {
+      try { localStorage.setItem('bloomday', JSON.stringify(state)); } catch (e) { fail(); }
+    }
+  }
+};
+
+/* ============ helpers ============ */
+let S;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const L = (en, ar) => S && S.settings.lang === 'ar' ? ar : en;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };
+const today = () => key(new Date());
+const locale = () => L('en-GB', 'ar-EG-u-nu-latn');
+const fmtDate = (k, o) => new Intl.DateTimeFormat(locale(), o).format(parse(k));
+const startOfWeek = k => addDays(k, -((parse(k).getDay() - S.settings.weekStart + 7) % 7));
+const num = (v, d = 0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+const fmt = n => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(n);
+const money = n => new Intl.NumberFormat(locale(), { style: 'currency', currency: S.settings.currency, maximumFractionDigits: 2 }).format(n);
+const clock = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600); return (h ? h + ':' : '') + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); };
+const pct = (a, b) => b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
+
+/* ============ icons ============ */
+const PATHS = {
+  today: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5M12 8a4 4 0 100 8 4 4 0 000-8z',
+  habits: 'M12 21v-9M12 12C7 12 5 9 5 5c5 0 7 3 7 7zM12 14c5 0 7-3 7-7-5 0-7 3-7 7z',
+  drop: 'M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z',
+  moon: 'M20 15A8.5 8.5 0 019 4a8.5 8.5 0 1011 11z',
+  plan: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+  goals: 'M5 21V4M5 4h12l-2 4 2 4H5',
+  journal: 'M5 4h13v17H7a2 2 0 01-2-2zM9 8h5M9 12h5',
+  money: 'M3 7h18v12H3zM3 11h18M16 15h2',
+  library: 'M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 1 16-4 1z',
+  focus: 'M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4',
+  breathe: 'M3 8h11a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h7',
+  balance: 'M12 3l9 6.5-3.5 10.5h-11L3 9.500zM12 8l4 3-1.500 5h-5L8 11z',
+  vision: 'M4 5h16v14H4zM4 16l5-5 5 5 2-2 4 4M15 9h1',
+  notes: 'M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h5',
+  reset: 'M20 12a8 8 0 11-2.500-5.800M20 4v5h-5',
+  settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6',
+  more: 'M5 12h.1M12 12h.1M19 12h.1',
+  dumbbell: 'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',
+  lotus: 'M12 19c-5 0-9-3-9-7 3 0 6 1 9 7 3-6 6-7 9-7 0 4-4 7-9 7zM12 19c-4-5-3-10 0-14 3 4 4 9 0 14z',
+  book: 'M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1zM12 6v14',
+  laptop: 'M5 5h14v10H5zM2 19h20',
+  coin: 'M12 3a9 9 0 100 18 9 9 0 000-18zM6 18L18 6',
+  phone: 'M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',
+  shoe: 'M3 17v-7l4-2 3 4 7 2a4 4 0 014 4v1H3zM3 17h18',
+  pen: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',
+  heart: 'M12 20S3 14.500 3 8.500A4.500 4.500 0 0112 6a4.500 4.500 0 019 2.500C21 14.500 12 20 12 20z',
+  leaf: 'M5 19C4 9 10 4 20 4c0 10-6 16-15 15zM5 19l8-8',
+  apple: 'M12 8C8 5 4 7 4 12s4 9 8 8c4 1 8-3 8-8s-4-7-8-4zM12 8c0-3 1-4 3-5',
+  flame: 'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 1-2 1-5 1-8z',
+  plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14',
+  check: 'M5 13l5 5L19 7', edit: 'M4 20l1-5L16 4l4 4L9 19z', trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7'
+};
+PATHS.water = PATHS.drop; PATHS.sleep = PATHS.moon;
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n] || PATHS.leaf}"/></svg>`;
+const HABIT_ICONS = ['drop','dumbbell','moon','lotus','book','laptop','coin','phone','shoe','pen','heart','leaf','apple','today','money','focus'];
+const COLORS = ['#a9d3f5','#f7b7a3','#c9b8f0','#b9e0cb','#f8dc8c','#f4b6c8','#c5dc98','#f9cfa8','#a8dcd9','#dcc3e8'];
+const AREAS = { health: ['Health','الصحة'], work: ['Work','العمل'], family: ['Family','العائلة'], money: ['Money','المال'], learning: ['Learning','التعلّم'], rest: ['Rest','الراحة'] };
+const area = a => L(...AREAS[a]);
+
+/* ============ state ============ */
+function seed() {
+  const t = today();
+  const h = (name, nameAr, icon, color, type, goal, step, areaK, link = '', unit = '', unitAr = '') =>
+    ({ id: uid(), name, nameAr, icon, color, type, goal, step, area: areaK, link, unit, unitAr, days: [0,1,2,3,4,5,6], created: t });
+  return {
+    v: 1,
+    settings: { name: '', lang: 'en', currency: 'EGP', weekStart: 6, night: 'auto' },
+    habits: [
+      h('Drink water','شرب الماء','drop',COLORS[0],'counter',8,1,'health','water','glasses','أكواب'),
+      h('Gym','الجيم','dumbbell',COLORS[1],'timer',45,1,'health'),
+      h('Sleep','النوم','moon',COLORS[2],'counter',8,0.5,'rest','sleep','hours','ساعات'),
+      h('Meditation','التأمل','lotus',COLORS[3],'timer',10,1,'rest','meditate'),
+      h('Read','القراءة','book',COLORS[4],'pages',20,1,'learning','read','pages','صفحة'),
+      h('Deep work','العمل العميق','laptop',COLORS[9],'timer',90,1,'work','deep'),
+      h('No-spend day','يوم بلا إنفاق','coin',COLORS[6],'check',1,1,'money','nospend'),
+      h('Call family','الاتصال بالعائلة','phone',COLORS[5],'check',1,1,'family'),
+      h('Steps','الخطوات','shoe',COLORS[8],'counter',8000,500,'health','','steps','خطوة'),
+      h('Journaling','كتابة اليوميات','pen',COLORS[7],'check',1,1,'rest','journal')
+    ],
+    log: {}, done: {}, timers: {}, top: {}, sched: {}, events: [], goals: [], countdowns: [], journal: [],
+    money: { budgets: {}, tx: [] }, books: [], focus: { trees: [], run: null }, vision: { phrase: '', items: [] }, notes: [], resets: {}
+  };
+}
+/* Fill missing parts and strip anything unsafe from stored or imported data. */
+function normalize(d) {
+  const base = seed();
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+  const safeId = v => /^[\w-]{1,40}$/.test(v) ? v : uid();
+  const safeColor = v => /^#[0-9a-f]{6}$/i.test(v) ? v : COLORS[0];
+  const safeDate = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : today();
+  d = obj(d);
+  const s = { ...base, v: 1 };
+  s.settings = { ...base.settings, ...obj(d.settings) };
+  const st = s.settings;
+  st.lang = st.lang === 'ar' ? 'ar' : 'en';
+  st.currency = /^[A-Z]{3}$/.test(st.currency) ? st.currency : 'EGP';
+  st.weekStart = [6,0,1].includes(st.weekStart) ? st.weekStart : 6;
+  st.night = ['auto','on','off'].includes(st.night) ? st.night : 'auto';
+  st.name = String(st.name || '');
+  if (Array.isArray(d.habits)) s.habits = arr(d.habits).map(h => ({
+    ...h, id: safeId(h.id), color: safeColor(h.color), name: String(h.name || ''), nameAr: String(h.nameAr || h.name || ''),
+    type: ['check','counter','timer','pages'].includes(h.type) ? h.type : 'check', goal: Math.max(0.5, num(h.goal, 1)), step: Math.max(0.5, num(h.step, 1)),
+    area: AREAS[h.area] ? h.area : 'health', days: Array.isArray(h.days) && h.days.length ? h.days.map(Number) : [0,1,2,3,4,5,6], created: safeDate(h.created)
+  }));
+  for (const k of ['log','done','timers','top','sched','resets']) s[k] = obj(d[k]);
+  for (const k of ['events','goals','countdowns','journal','books','notes']) s[k] = arr(d[k]).map(x => ({ ...x, id: safeId(x.id) }));
+  s.events.forEach(e => { e.color = safeColor(e.color); e.date = safeDate(e.date); });
+  s.books.forEach(b => { b.color = safeColor(b.color); b.pages = num(b.pages); b.total = num(b.total, 1); });
+  s.journal.forEach(j => j.date = safeDate(j.date));
+  s.countdowns.forEach(c => c.date = safeDate(c.date));
+  s.goals.forEach(g => { g.cur = num(g.cur); g.target = num(g.target, 100); g.year = num(g.year, new Date().getFullYear()); });
+  s.money = { budgets: obj(obj(d.money).budgets), tx: arr(obj(d.money).tx).map(x => ({ ...x, id: safeId(x.id), date: safeDate(x.date), amount: num(x.amount) })) };
+  s.focus = { trees: arr(obj(d.focus).trees), run: obj(d.focus).run || null };
+  const v = obj(d.vision);
+  s.vision = { phrase: String(v.phrase || ''), items: arr(v.items).map(x => ({ id: safeId(x.id), caption: String(x.caption || ''), color: safeColor(x.color),
+    img: typeof x.img === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(x.img) ? x.img : '' })) };
+  return s;
+}
+const save = () => Store.save(S);
+
+/* ============ habit logic ============ */
+const hName = h => L(h.name, h.nameAr || h.name);
+const target = h => h.type === 'timer' ? h.goal * 60 : h.type === 'check' ? 1 : h.goal;
+const byLink = l => S.habits.find(h => h.link === l);
+const logId = l => byLink(l)?.id || '_' + l;
+const rawVal = (id, d) => S.log[d]?.[id] || 0;
+function liveVal(h, d = today()) {
+  const t = S.timers[h.id];
+  return rawVal(h.id, d) + (t && t.date === d ? (Date.now() - t.start) / 1000 : 0);
+}
+const isDone = (h, d) => !!S.done[d]?.[h.id];
+const scheduled = (h, d) => h.days.includes(parse(d).getDay());
+const dueOn = d => S.habits.filter(h => scheduled(h, d) || isDone(h, d));
+function markDone(h, d, on) {
+  S.done[d] ||= {};
+  if (on && !S.done[d][h.id]) { S.done[d][h.id] = true; justBloomed.add(h.id); }
+  if (!on) delete S.done[d][h.id];
+}
+function setVal(id, v, d = today()) {
+  v = Math.max(0, Math.round(v * 100) / 100);
+  (S.log[d] ||= {})[id] = v;
+  const h = S.habits.find(x => x.id === id);
+  if (h) markDone(h, d, v >= target(h));
+}
+/* A day off the schedule, or today not finished yet, never breaks a streak. */
+function streak(h) {
+  let d = today(), n = 0;
+  if (!isDone(h, d)) d = addDays(d, -1);
+  const first = Object.keys(S.done).sort()[0];
+  while (first && d >= first) {
+    if (isDone(h, d)) n++; else if (scheduled(h, d)) break;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+function dayStreak() {
+  const any = d => Object.keys(S.done[d] || {}).length > 0;
+  let d = today(), n = 0;
+  if (!any(d)) d = addDays(d, -1);
+  while (any(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
+const xp = () => S.focus.trees.reduce((a, t) => a + num(t.minutes) * 2, 0);
+const level = () => Math.floor(Math.sqrt(xp() / 50)) + 1;
+
+/* ============ artwork ============ */
+function flower(x, y, color, done, p, cls, delay = 0) {
+  if (!done) {
+    const s = 0.7 + p * 0.5;
+    return `<g transform="translate(${x} ${y}) scale(${s})"><g class="sway" style="animation-delay:-${delay}s"><path d="M0 0V-22" stroke="#5f9e6e" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M0-18C-12-18-15-27-14-31C-5-31 0-26 0-18zM0-22C10-22 14-30 13-34C5-34 0-30 0-22z" fill="#86c48f"/></g></g>`;
+  }
+  let petals = '';
+  for (let i = 0; i < 6; i++) petals += `<ellipse cx="0" cy="-11" rx="7.5" ry="11" fill="${color}" stroke="#fff" stroke-width="1.2" transform="rotate(${i * 60})"/>`;
+  return `<g transform="translate(${x} ${y})"><g class="${cls}"><g class="sway" style="animation-delay:-${delay}s"><path d="M0 0V-46" stroke="#4f8f62" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M0-14C-12-14-17-22-17-27C-7-27 0-23 0-14zM0-24C10-24 15-30 16-35C7-35 0-32 0-24z" fill="#77ba83"/><g transform="translate(0 -52)">${petals}<circle r="7" fill="#ffd56b"/></g></g></g></g>`;
+}
+function tree(s, kind = 0) {
+  const c = ['#8cc79a','#a5cf84','#f0b6c6','#8fc4b4'][kind % 4];
+  return `<g transform="scale(${s})"><path d="M-4 0h8l-2-26h-4z" fill="#a47e66"/>${kind % 4 === 3 ? `<path d="M0-72L-22-22H22z" fill="${c}"/>` : `<circle cx="0" cy="-42" r="21" fill="${c}"/><circle cx="-14" cy="-30" r="13" fill="${c}"/><circle cx="14" cy="-31" r="14" fill="${c}"/>`}</g>`;
+}
+function scene() {
+  const h = new Date().getHours();
+  const time = h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'evening' : 'night';
+  const sky = { morning: ['#ffd9c7','#fff1d6'], day: ['#bfe0f7','#eef8ff'], evening: ['#b9a3d9','#ffc8a8'], night: ['#242251','#5b5391'] }[time];
+  const night = time === 'night';
+  const W = innerWidth < 700 ? 480 : 900, H = 340;
+  const due = dueOn(today());
+  const per = W < 700 ? 6 : 12, rows = Math.max(1, Math.ceil(due.length / per));
+  let garden = '';
+  due.forEach((hb, i) => {
+    const r = Math.floor(i / per), inRow = Math.min(per, due.length - r * per);
+    const x = (W / (inRow + 1)) * (i % per + 1) + (r % 2 ? 12 : -4);
+    const y = rows === 1 ? 312 : 270 + (r + 1) * (62 / rows);
+    garden += flower(x, y, hb.color, isDone(hb, today()), Math.min(1, liveVal(hb) / target(hb)), justBloomed.has(hb.id) ? 'bloom-new' : '', (i % 5));
+  });
+  const stars = night ? Array.from({ length: 28 }, (_, i) => `<circle cx="${(i * 137) % W}" cy="${(i * 53) % 130 + 10}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity=".8"/>`).join('') : '';
+  const orb = night ? `<path d="M${W - 90} 40a30 30 0 1 0 26 46 24 24 0 0 1-26-46z" fill="#ffeeb0"/>`
+    : `<g transform="translate(${W - 90} ${time === 'day' ? 62 : 108})"><circle r="44" fill="#ffd97a" opacity=".3"/><circle r="29" fill="${time === 'evening' ? '#ffab7a' : '#ffd166'}"/></g>`;
+  const cloud = (x, y, c) => `<g class="cloud ${c}"><g transform="translate(${x} ${y})" fill="#fff" opacity="${night ? .2 : .85}"><ellipse rx="42" ry="16"/><circle cx="-12" cy="-10" r="16"/><circle cx="14" cy="-8" r="13"/></g></g>`;
+  const cx = W < 700 ? 74 : 150;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L('Your garden', 'حديقتك'))}">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>${stars}${orb}${cloud(W * .28, 55, '')}${cloud(W * .58, 92, 'b')}
+  <path d="M0 215Q${W * .25} 150 ${W * .55} 205T${W} 185V${H}H0z" fill="${night ? '#3f5a6b' : '#c3e2b8'}"/>
+  <g transform="translate(${cx} 215)"><path d="M-34 0v-36h68V0z" fill="#fbe3cd"/><path d="M-44-32L0-70 44-32z" fill="#e79c9c"/><path d="M-7 0v-20a7 7 0 0114 0V0z" fill="#a47e66"/><rect x="14" y="-26" width="13" height="13" rx="2" fill="${night || time === 'evening' ? '#ffe27d' : '#bcd8f2'}"/><rect x="-28" y="-26" width="13" height="13" rx="2" fill="${night ? '#ffe27d' : '#bcd8f2'}"/></g>
+  <g transform="translate(${W - 62} 228)">${tree(1.35, 0)}</g><g transform="translate(${W - 118} 222)">${tree(.9, 2)}</g><g transform="translate(${cx + 68} 218)">${tree(.75, 3)}</g>
+  <path d="M0 248Q${W * .35} 222 ${W * .65} 248T${W} 244V${H}H0z" fill="${night ? '#35604f' : '#a9d6a0'}"/>${garden}</svg>`;
+}
+function sprout(h, p, done) {
+  return `<svg class="plant" viewBox="-28 -68 56 70" aria-hidden="true"><ellipse cy="-1" rx="17" ry="4" fill="#c9a98f"/>${flower(0, -2, h.color, done, p, justBloomed.has(h.id) ? 'bloom-new' : '')}</svg>`;
+}
+
+/* ============ shared pieces ============ */
+const btn = (act, label, extra = '', cls = '') => `<button class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
+const ib = (act, ic, label, extra = '') => `<button class="btn alt icon" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}" ${extra}>${icon(ic)}</button>`;
+const head = (title, right = '') => `<div class="head"><h1>${title}</h1><div class="row">${right}</div></div>`;
+const empty = t => `<p class="muted">${t}</p>`;
+const bar = (p, c) => `<div class="bar" style="${c ? '--c:' + c : ''}"><i data-w="${p}"></i></div>`;
+function heatmap(habits) {
+  const start = addDays(startOfWeek(today()), -31 * 7);
+  let cells = '';
+  for (let i = 0; i < 32 * 7; i++) {
+    const d = addDays(start, i);
+    if (d > today()) break;
+    const done = habits.filter(h => isDone(h, d)).length;
+    const total = habits.length === 1 ? 1 : Math.max(1, habits.filter(h => scheduled(h, d)).length);
+    const c = habits.length === 1 ? habits[0].color : '#8f7cc4';
+    const a = done ? Math.round(30 + 70 * Math.min(1, done / total)) : 0;
+    cells += `<i ${a ? `style="background:color-mix(in srgb,${c} ${a}%,var(--line))"` : ''} title="${d}: ${done}"></i>`;
+  }
+  return `<div class="heat" dir="ltr"><div>${cells}</div></div>`;
+}
+function habitCard(h) {
+  const d = today(), v = liveVal(h), t = target(h), done = isDone(h, d), p = Math.min(1, v / t), n = hName(h), st = streak(h);
+  const unit = L(h.unit || '', h.unitAr || h.unit || '');
+  let ctrl;
+  if (h.type === 'check') ctrl = btn('toggle', done ? icon('check') + L('Done', 'تم') : L('Not yet', 'ليس بعد'), `data-id="${h.id}" aria-pressed="${done}" style="width:100%"`, done ? '' : 'alt');
+  else if (h.type === 'timer') {
+    const run = !!S.timers[h.id];
+    ctrl = `<button class="val" data-act="setval" data-id="${h.id}" title="${L('Set minutes', 'تحديد الدقائق')}"><span data-timer="${h.id}">${clock(v)}</span><small class="muted"> / ${h.goal}${L('m', 'د')}</small></button>${ib('timer', run ? 'pause' : 'play', (run ? L('Pause', 'إيقاف') : L('Start', 'ابدأ')) + ' ' + n, `data-id="${h.id}"`)}`;
+  } else ctrl = `${ib('dec', 'minus', L('Less', 'أقل') + ' ' + n, `data-id="${h.id}"`)}<button class="val" data-act="setval" data-id="${h.id}" title="${esc(unit)}">${fmt(v)}/${fmt(h.goal)}</button>${ib('inc', 'plus', L('More', 'أكثر') + ' ' + n, `data-id="${h.id}"`)}`;
+  return `<article class="habit" style="--c:${h.color}">
+  <div class="liquid" data-h="${Math.round(p * 100)}" data-k="${h.id}"><svg viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M0 7Q25 0 50 7T100 7T150 7T200 7V12H0z"/></svg></div>
+  <div class="hin"><div class="row between" style="flex-wrap:nowrap"><span class="badge">${icon(h.icon)}</span>${ib('detail', 'more', L('Details and edit', 'التفاصيل والتعديل') + ': ' + n, `data-id="${h.id}"`)}</div>
+  <div class="row between" style="flex-wrap:nowrap;align-items:flex-end"><div class="grow"><div class="hname">${esc(n)}</div><div class="flame" title="${L('Streak', 'التتابع')}">${icon('flame')}${st} ${L(st === 1 ? 'day' : 'days', 'يوم')}</div><div class="muted">${done ? L('In bloom', 'أزهرت') : Math.round(p * 100) + '%'}${scheduled(h, d) ? '' : ' · ' + L('rest day', 'يوم راحة')}</div></div>${sprout(h, p, done)}</div>
+  <div class="ctrl">${ctrl}</div></div></article>`;
+}
+
+/* ============ views ============ */
+const V = {};
+V.today = () => {
+  const d = today(), due = dueOn(d), done = due.filter(h => isDone(h, d)).length, hr = new Date().getHours();
+  const greet = hr >= 5 && hr < 12 ? L('Good morning', 'صباح الخير') : hr >= 12 && hr < 17 ? L('Good afternoon', 'نهارك سعيد') : L('Good evening', 'مساء الخير');
+  const st = dayStreak();
+  return `<div class="head"><div><h1>${greet}${S.settings.name ? L(', ', '، ') + esc(S.settings.name) : ''}</h1><div class="muted">${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
+  <div class="row"><span class="pill">${icon('flame')}${L('Streak', 'التتابع')}: ${st}</span><span class="pill">${L('Today', 'اليوم')}: ${pct(done, due.length)}%</span></div></div>
+  <div class="scene">${scene()}</div>
+  <h2 style="margin-bottom:12px" aria-live="polite">${L(`${done} of ${due.length} in bloom`, `${done} من ${due.length} أزهرت`)}</h2>
+  ${due.length ? `<div class="habits">${due.map(habitCard).join('')}</div>` : empty(L('A quiet day. Nothing is scheduled.', 'يوم هادئ. لا شيء مجدول.'))}`;
+};
+V.habits = () => head(L('Habits', 'العادات'), btn('newHabit', icon('plus') + L('Add habit', 'إضافة عادة'))) +
+  (S.habits.length ? `<div class="habits">${S.habits.map(habitCard).join('')}</div>` : empty(L('Plant your first habit.', 'ازرع أول عادة.'))) +
+  `<section class="card" style="margin-top:14px"><h2>${L('Last 32 weeks', 'آخر 32 أسبوعًا')}</h2><p class="muted">${L('Every bloom stays. A quiet day never erases anything.', 'كل زهرة تبقى. اليوم الهادئ لا يمحو شيئًا.')}</p>${heatmap(S.habits)}</section>`;
+
+V.water = () => {
+  const h = byLink('water'), id = logId('water'), goal = h?.goal || 8, v = rawVal(id, today()), p = Math.min(1, v / goal);
+  return head(L('Water', 'الماء')) + `<section class="card center">
+  <button class="glassbtn" data-act="water" data-n="1" aria-label="${L('Add a glass', 'أضف كوبًا')}">
+  <svg width="220" height="270" viewBox="0 0 220 270"><defs><clipPath id="gc"><path d="M32 14H188L170 252Q169 260 160 260H60Q51 260 50 252z"/></clipPath></defs>
+  <g clip-path="url(#gc)"><g class="water-level" data-y="${260 - p * 236}"><g class="cloud" style="animation-duration:4s"><path d="M-200 8Q-170-4-140 8T-80 8T-20 8T40 8T100 8T160 8T220 8T280 8T340 8T400 8V300H-200z" fill="#9fcdf2"/></g></g></g>
+  <path d="M32 14H188L170 252Q169 260 160 260H60Q51 260 50 252z" fill="none" stroke="var(--soft)" stroke-width="4" stroke-linejoin="round"/></svg></button>
+  <div class="big">${fmt(v)} / ${fmt(goal)}</div>
+  <p class="muted">${v >= goal ? L('Your water flower is in bloom.', 'زهرة الماء أزهرت.') : L('Tap the glass to add one. It starts fresh each day.', 'اضغط الكوب للإضافة. يبدأ من جديد كل يوم.')}</p>
+  <div class="row">${btn('water', icon('minus') + L('Remove', 'إزالة'), 'data-n="-1"', 'alt')}${btn('water', icon('plus') + L('Add glass', 'أضف كوبًا'), 'data-n="1"')}</div></section>`;
+};
+
+V.sleep = () => {
+  const id = logId('sleep'), v = rawVal(id, today()), days = Array.from({ length: 7 }, (_, i) => addDays(today(), i - 6));
+  const logged = days.map(d => rawVal(id, d)).filter(x => x > 0), avg = logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0;
+  return head(L('Sleep', 'النوم')) + `<div class="two"><section class="moon-wrap"><h2>${L('How long did you sleep last night?', 'كم ساعة نمت الليلة الماضية؟')}</h2>
+  <div class="big" id="sleepVal">${fmt(v)} ${L('h', 'س')}</div><input class="moon" type="range" min="0" max="14" step="0.5" value="${v}" data-in="sleep" aria-label="${L('Hours slept', 'ساعات النوم')}"><p>${L('Drag the moon', 'اسحب القمر')}</p></section>
+  <section class="card"><h2>${L('This week', 'هذا الأسبوع')}</h2><p class="muted">${L('Average', 'المتوسط')}: <b>${logged.length ? fmt(Math.round(avg * 10) / 10) + ' ' + L('h', 'س') : '—'}</b> (${logged.length} ${L('nights logged', 'ليالٍ مسجلة')})</p>
+  <div class="row" style="align-items:flex-end;height:170px;flex-wrap:nowrap;gap:6px;margin-top:10px">${days.map(d => { const x = rawVal(id, d); return `<div class="grow" style="text-align:center;font-size:.75rem"><div>${x ? fmt(x) : ''}</div><div style="height:${x / 14 * 120 + 4}px;border-radius:9px;background:var(--lav)"></div><div class="muted" style="font-size:.7rem">${fmtDate(d, { weekday: L('short', 'narrow') })}</div></div>`; }).join('')}</div></section></div>`;
+};
+
+V.plan = () => {
+  const d = ui.planDate, top = S.top[d] || [], sched = [...(S.sched[d] || [])].sort((a, b) => a.time.localeCompare(b.time));
+  const week = S.resets[startOfWeek(today())]?.top?.filter(Boolean) || [];
+  return head(L('Top 3 and schedule', 'أهم 3 والجدول'), `<input type="date" value="${d}" data-ch="planDate" aria-label="${L('Date', 'التاريخ')}">`) +
+  `<div class="two"><div class="stack"><section class="card stack"><h2>${L('Top 3', 'أهم 3 مهام')}</h2>${[0,1,2].map(i => `<div class="row" style="flex-wrap:nowrap"><input type="checkbox" data-ch="topDone" data-i="${i}" ${top[i]?.done ? 'checked' : ''} aria-label="${L('Done', 'تم')} ${i + 1}"><input type="text" data-in="topText" data-i="${i}" value="${esc(top[i]?.t || '')}" class="${top[i]?.done ? 'done-t' : ''}" placeholder="${L('Priority', 'أولوية')} ${i + 1}" aria-label="${L('Priority', 'أولوية')} ${i + 1}"></div>`).join('')}</section>
+  ${week.length ? `<section class="card"><h3>${L('Your top 3 for this week', 'أهم 3 لهذا الأسبوع')}</h3><ul class="list" style="margin-top:8px">${week.map(t => `<li class="item">${esc(t)}</li>`).join('')}</ul></section>` : ''}</div>
+  <section class="card stack"><div class="row between"><h2>${L('Day schedule', 'جدول اليوم')}</h2>${btn('newSlot', icon('plus') + L('Add', 'إضافة'))}</div>
+  ${sched.length ? `<ul class="list">${sched.map(s => `<li class="item"><input type="checkbox" data-ch="slotDone" data-id="${esc(s.id)}" ${s.done ? 'checked' : ''} aria-label="${L('Done', 'تم')}"><b dir="ltr">${esc(s.time)}</b><span class="grow ${s.done ? 'done-t' : ''}">${esc(s.text)}</span>${ib('editSlot', 'edit', L('Edit', 'تعديل'), `data-id="${esc(s.id)}"`)}</li>`).join('')}</ul>` : empty(L('An open day. Add something when you like.', 'يوم مفتوح. أضف ما تشاء.'))}</section></div>`;
+};
+
+V.calendar = () => {
+  const sel = ui.calDate, mode = ui.calMode, sd = parse(sel);
+  let start, count;
+  if (mode === 'week') { start = startOfWeek(sel); count = 7; }
+  else {
+    const first = key(new Date(sd.getFullYear(), sd.getMonth(), 1, 12));
+    start = startOfWeek(first);
+    const last = key(new Date(sd.getFullYear(), sd.getMonth() + 1, 0, 12));
+    count = (Math.round((parse(startOfWeek(last)) - parse(start)) / 864e5) + 7);
+  }
+  const dow = Array.from({ length: 7 }, (_, i) => `<div class="dow">${fmtDate(addDays(start, i), { weekday: L('short', 'narrow') })}</div>`).join('');
+  const evs = d => S.events.filter(e => e.date === d).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  const cells = Array.from({ length: count }, (_, i) => {
+    const d = addDays(start, i), done = S.habits.filter(h => isDone(h, d)), e = evs(d);
+    return `<button class="day ${mode === 'month' && parse(d).getMonth() !== sd.getMonth() ? 'other' : ''} ${d === today() ? 'today' : ''} ${d === sel ? 'sel' : ''}" data-act="pickDay" data-d="${d}" aria-label="${esc(fmtDate(d, { day: 'numeric', month: 'long' }))}, ${e.length} ${L('events', 'أحداث')}, ${done.length} ${L('blooms', 'زهور')}">
+    <b>${parse(d).getDate()}${mode === 'week' ? ' <small class="muted">' + fmtDate(d, { weekday: 'short' }) + '</small>' : ''}</b>${e.slice(0, mode === 'week' ? 6 : 2).map(x => `<span class="ev" style="--c:${x.color}">${esc(x.title)}</span>`).join('')}${e.length > 2 && mode === 'month' ? `<small>+${e.length - 2}</small>` : ''}<span class="dots">${done.map(h => `<i style="background:${h.color}"></i>`).join('')}</span></button>`;
+  }).join('');
+  const past = sel <= today();
+  return head(L('Calendar', 'التقويم'), `<button class="chip" data-act="calMode" data-m="month" aria-pressed="${mode === 'month'}">${L('Month', 'شهر')}</button><button class="chip" data-act="calMode" data-m="week" aria-pressed="${mode === 'week'}">${L('Week', 'أسبوع')}</button>`) +
+  `<section class="card"><div class="row between" style="margin-bottom:12px">${ib('calStep', L('prev', 'next'), L('Previous', 'السابق'), 'data-n="-1"')}<h2>${fmtDate(sel, { month: 'long', year: 'numeric' })}</h2>${ib('calStep', L('next', 'prev'), L('Next', 'التالي'), 'data-n="1"')}</div>
+  <div class="cal">${dow}</div><div class="cal ${mode}" style="margin-top:5px">${cells}</div></section>
+  <section class="card stack" style="margin-top:14px"><div class="row between"><h2>${fmtDate(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${btn('newEvent', icon('plus') + L('Add event', 'إضافة حدث'))}</div>
+  ${evs(sel).length ? `<ul class="list">${evs(sel).map(e => `<li class="item"><span class="dot" style="--c:${e.color}"></span><b dir="ltr">${esc(e.time || '')}</b><span class="grow">${esc(e.title)}</span>${ib('editEvent', 'edit', L('Edit', 'تعديل'), `data-id="${e.id}"`)}</li>`).join('')}</ul>` : empty(L('No events.', 'لا أحداث.'))}
+  ${past ? `<h3>${L('Habits on this day', 'العادات في هذا اليوم')}</h3><p class="muted">${L('Forgot to tick something? Tap to mark it.', 'نسيت تسجيل شيء؟ اضغط لتسجيله.')}</p><div class="row">${S.habits.map(h => `<button class="chip" data-act="pastToggle" data-id="${h.id}" aria-pressed="${isDone(h, sel)}"><span class="dot" style="--c:${h.color}"></span>${esc(hName(h))}</button>`).join('')}</div>` : ''}</section>`;
+};
+
+V.goals = () => {
+  const cds = [...S.countdowns].sort((a, b) => a.date.localeCompare(b.date));
+  return head(L('Goals', 'الأهداف')) + `<div class="two"><section class="card stack"><div class="row between"><h2>${L('Yearly goals', 'أهداف السنة')}</h2>${btn('newGoal', icon('plus') + L('Add', 'إضافة'))}</div>
+  ${S.goals.length ? S.goals.map(g => `<div class="stack" style="gap:6px"><div class="row between" style="flex-wrap:nowrap"><div class="grow"><b>${esc(g.title)}</b><div class="muted">${g.year} · ${area(AREAS[g.area] ? g.area : 'health')} · ${fmt(g.cur)} / ${fmt(g.target)} (${pct(g.cur, g.target)}%)</div></div>${ib('goalStep', 'plus', L('Add one', 'أضف واحدًا'), `data-id="${g.id}"`)}${ib('editGoal', 'edit', L('Edit', 'تعديل'), `data-id="${g.id}"`)}</div>${bar(pct(g.cur, g.target))}</div>`).join('') : empty(L('What would make this year feel good?', 'ما الذي يجعل هذه السنة جميلة؟'))}</section>
+  <section class="card stack"><div class="row between"><h2>${L('Countdowns', 'العد التنازلي')}</h2>${btn('newCd', icon('plus') + L('Add', 'إضافة'))}</div>
+  ${cds.length ? `<ul class="list">${cds.map(c => { const n = Math.round((parse(c.date) - parse(today())) / 864e5); return `<li class="item"><div class="big" style="min-width:64px;text-align:center">${n > 0 ? n : n === 0 ? '★' : '✓'}</div><div class="grow"><b>${esc(c.title)}</b><div class="muted">${n > 0 ? L('days to go', 'يومًا متبقيًا') : n === 0 ? L('Today!', 'اليوم!') : L('A lovely memory', 'ذكرى جميلة')} · ${fmtDate(c.date, { day: 'numeric', month: 'short', year: 'numeric' })}</div></div>${ib('editCd', 'edit', L('Edit', 'تعديل'), `data-id="${c.id}"`)}</li>`; }).join('')}</ul>` : empty(L('Add a trip or event to look forward to.', 'أضف رحلة أو مناسبة تنتظرها.'))}</section></div>`;
+};
+
+const MOODS = [['#f8dc8c','Bright','مشرق','M8 14q4 5 8 0'],['#b9e0cb','Calm','هادئ','M8 15q4 3 8 0'],['#bcd8f2','Okay','عادي','M8 15h8'],['#d5c8f0','Tired','متعب','M8 16q4-2 8 0'],['#f4b6c8','Heavy','مثقل','M8 17q4-4 8 0']];
+const face = i => `<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${MOODS[i][0]}"/><path d="M8.5 9.5v.1M15.5 9.5v.1${MOODS[i][3]}" stroke="#3f3a52" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>`;
+function journalList() {
+  const q = ui.q.journal.toLowerCase();
+  const list = [...S.journal].filter(j => !q || (j.text + ' ' + j.date).toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(a.id));
+  return list.length ? list.map(j => `<li class="item">${face(MOODS[j.mood] ? j.mood : 2)}<div class="grow"><div class="muted">${fmtDate(j.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${L(MOODS[j.mood]?.[1] || '', MOODS[j.mood]?.[2] || '')}</div><div style="white-space:pre-wrap">${esc(j.text)}</div></div>${ib('editEntry', 'edit', L('Edit', 'تعديل'), `data-id="${j.id}"`)}</li>`).join('') : `<li class="muted">${L('Nothing here yet.', 'لا شيء هنا بعد.')}</li>`;
+}
+V.journal = () => head(L('Journal', 'اليوميات')) + `<div class="two"><section class="card stack"><h2>${L('How are you, really?', 'كيف حالك، حقًا؟')}</h2>
+  <div class="row">${MOODS.map((m, i) => `<button class="chip" data-act="mood" data-i="${i}" aria-pressed="${ui.mood === i}">${face(i)}${L(m[1], m[2])}</button>`).join('')}</div>
+  <label class="f">${L('Date', 'التاريخ')}<input type="date" id="jdate" value="${ui.jdate || today()}" data-ch="jdate"></label>
+  <textarea id="jtext" data-in="jdraft" aria-label="${L('Your entry', 'كتابتك')}" placeholder="${L('Write as much or as little as you like…', 'اكتب ما تشاء، قليلًا أو كثيرًا…')}">${esc(ui.jdraft)}</textarea>${btn('saveEntry', L('Save entry', 'حفظ'))}
+  <p class="muted">${L('Stored only on this device.', 'محفوظة على هذا الجهاز فقط.')}</p></section>
+  <section class="card stack"><input type="search" data-in="search" data-s="journal" value="${esc(ui.q.journal)}" placeholder="${L('Search entries', 'ابحث في اليوميات')}" aria-label="${L('Search entries', 'ابحث في اليوميات')}"><ul class="list" id="results">${journalList()}</ul></section></div>`;
+
+V.money = () => {
+  const m = ui.month, tx = S.money.tx.filter(t => t.date.startsWith(m)).sort((a, b) => b.date.localeCompare(a.date));
+  const sum = k => tx.filter(t => t.type === k).reduce((a, t) => a + t.amount, 0), inc = sum('income'), exp = sum('expense');
+  const budget = num(S.money.budgets[m]), left = budget ? budget - exp : inc - exp;
+  const ns = logId('nospend'), nsCount = Object.keys(S.done).filter(d => d.startsWith(m) && S.done[d][ns]).length;
+  return head(L('Money', 'المال'), `<input type="month" value="${m}" data-ch="month" aria-label="${L('Month', 'الشهر')}">`) +
+  `<div class="two"><div class="stack"><section class="card stack"><div class="muted">${budget ? L('Left in this month’s budget', 'المتبقي من ميزانية الشهر') : L('Income minus expenses', 'الدخل ناقص المصروفات')}</div><div class="big">${money(left)}</div>
+  ${budget ? bar(pct(exp, budget)) + `<div class="muted">${L('Spent', 'المصروف')} ${money(exp)} / ${money(budget)}</div>` : ''}
+  <div class="row">${btn('budget', L('Set monthly budget', 'تحديد الميزانية'), '', 'alt')}</div></section>
+  <section class="card row between"><div><div class="muted">${L('Income', 'الدخل')}</div><h2>${money(inc)}</h2></div><div><div class="muted">${L('Expenses', 'المصروفات')}</div><h2>${money(exp)}</h2></div><div><div class="muted">${L('No-spend days', 'أيام بلا إنفاق')}</div><h2>${nsCount}</h2></div></section></div>
+  <section class="card stack"><div class="row between"><h2>${L('Entries', 'القيود')}</h2>${btn('newTx', icon('plus') + L('Add', 'إضافة'))}</div>
+  ${tx.length ? `<ul class="list">${tx.map(t => `<li class="item"><span class="dot" style="--c:${t.type === 'income' ? '#9fd3b4' : '#c9b8f0'}"></span><div class="grow"><b>${esc(t.note || t.cat || L(t.type === 'income' ? 'Income' : 'Expense', t.type === 'income' ? 'دخل' : 'مصروف'))}</b><div class="muted">${fmtDate(t.date, { day: 'numeric', month: 'short' })}${t.cat ? ' · ' + esc(t.cat) : ''}</div></div><b>${t.type === 'income' ? '+' : '−'}${money(t.amount)}</b>${ib('editTx', 'edit', L('Edit', 'تعديل'), `data-id="${t.id}"`)}</li>`).join('')}</ul>` : empty(L('No entries this month.', 'لا قيود هذا الشهر.'))}</section></div>`;
+};
+
+V.library = () => {
+  const rd = logId('read');
+  return head(L('Library', 'المكتبة'), btn('newBook', icon('plus') + L('Add book', 'إضافة كتاب'))) +
+  `<p class="muted" style="margin-bottom:12px">${L('Pages read today', 'صفحات اليوم')}: <b>${fmt(rawVal(rd, today()))}</b>. ${L('Adding pages here also grows your Read habit.', 'إضافة الصفحات هنا تنمّي عادة القراءة أيضًا.')}</p>` +
+  (S.books.length ? `<div class="two">${S.books.map(b => `<section class="card stack" style="--c:${b.color}"><div class="book"><div class="cover"></div><div class="grow"><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author || '')}</div><div class="muted">${b.pages} / ${b.total} ${L('pages', 'صفحة')} · ${pct(b.pages, b.total)}%</div></div>${ib('editBook', 'edit', L('Edit', 'تعديل'), `data-id="${b.id}"`)}</div>${bar(pct(b.pages, b.total), b.color)}
+  <div class="row">${btn('page', '+1', `data-id="${b.id}" data-n="1"`, 'alt')}${btn('page', '+5', `data-id="${b.id}" data-n="5"`, 'alt')}${btn('page', '−1', `data-id="${b.id}" data-n="-1"`, 'alt')}${btn('pageSet', L('I’m on page…', 'أنا في صفحة…'), `data-id="${b.id}"`, 'alt')}</div></section>`).join('')}</div>` : empty(L('Your shelf is waiting for a first book.', 'رفّك ينتظر أول كتاب.')));
+};
+
+V.focus = () => {
+  const r = S.focus.run, lv = level(), from = 50 * (lv - 1) ** 2, to = 50 * lv ** 2;
+  const left = r ? r.minutes * 60 - (Date.now() - r.start) / 1000 : ui.focusMin * 60;
+  const grown = r ? 1 - left / (r.minutes * 60) : 0;
+  return head(L('Focus forest', 'غابة التركيز'), `<span class="pill">${L('Level', 'المستوى')} ${lv} · ${xp()} XP</span>`) +
+  `<div class="two"><section class="card center"><svg width="240" height="200" viewBox="-60 -90 120 100"><ellipse cy="1" rx="44" ry="7" fill="#c9a98f"/><g id="grow" transform="scale(${.25 + grown * .95})">${tree(1, S.focus.trees.length)}</g></svg>
+  <div class="big" id="focusClock">${clock(Math.ceil(left))}</div>
+  ${r ? btn('focusStop', L('Stop for now', 'توقف الآن'), '', 'alt') : `<div class="row" style="justify-content:center">${[1,15,25,45,60].map(m => `<button class="chip" data-act="focusMin" data-m="${m}" aria-pressed="${ui.focusMin === m}">${m} ${L('min', 'د')}</button>`).join('')}</div>${btn('focusStart', icon('play') + L('Plant and focus', 'ازرع وركّز'))}`}
+  <p class="muted">${L('Finished sessions also count toward Deep work.', 'الجلسات المكتملة تُحتسب في العمل العميق.')}</p></section>
+  <section class="card stack"><h2>${L('Your forest', 'غابتك')} (${S.focus.trees.length})</h2><div>${bar(pct(xp() - from, to - from))}<div class="muted">${to - xp()} XP ${L('to the next level', 'للمستوى التالي')}</div></div>
+  ${S.focus.trees.length ? `<div class="forest">${S.focus.trees.slice(-120).map((t, i) => `<div title="${esc(t.date)} · ${num(t.minutes)} ${L('min', 'د')}"><svg viewBox="-30 -76 60 80">${tree(Math.min(1, .65 + num(t.minutes) / 100), num(t.kind, i))}</svg></div>`).join('')}</div>` : empty(L('Your first tree is a session away.', 'أول شجرة على بعد جلسة واحدة.'))}</section></div>`;
+};
+
+V.breathe = () => head(L('Breathe', 'تنفّس')) + `<section class="card center">
+  <div class="row"><button class="chip" data-act="pattern" data-p="box" aria-pressed="${ui.pattern === 'box'}">4-4-4-4</button><button class="chip" data-act="pattern" data-p="478" aria-pressed="${ui.pattern === '478'}">4-7-8</button></div>
+  <div class="breath"><i id="orb"></i><span id="phase" aria-live="assertive">${L('Ready', 'جاهز')}</span></div><div class="big" id="count">·</div>
+  ${btn('breathe', ui.breath ? icon('pause') + L('Finish', 'إنهاء') : icon('play') + L('Begin', 'ابدأ'))}
+  <p class="muted">${L('Time spent here counts toward Meditation. Breathe gently and stop if you feel light-headed.', 'الوقت هنا يُحتسب في التأمل. تنفّس برفق وتوقف إن شعرت بدوار.')}</p></section>`;
+
+function balanceScores() {
+  return Object.keys(AREAS).map(a => {
+    const parts = [];
+    S.habits.filter(h => h.area === a).forEach(h => {
+      let due = 0, done = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(today(), -i);
+        if (d < h.created && !isDone(h, d)) continue;
+        if (isDone(h, d)) { done++; due++; } else if (scheduled(h, d) && i > 0) due++;
+      }
+      if (due) parts.push(done / due * 100);
+    });
+    S.goals.filter(g => g.area === a && g.year === new Date().getFullYear()).forEach(g => parts.push(pct(g.cur, g.target)));
+    return { a, score: parts.length ? Math.round(parts.reduce((x, y) => x + y, 0) / parts.length) : null };
+  });
+}
+V.balance = () => {
+  const sc = balanceScores();
+  const pt = (i, r) => { const a = -Math.PI / 2 + i * Math.PI / 3; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; };
+  const colors = ['#f7b7a3','#c9b8f0','#f4b6c8','#c5dc98','#f8dc8c','#a9d3f5'];
+  return head(L('Life balance', 'توازن الحياة')) + `<div class="two"><section class="card center"><svg viewBox="-170 -140 340 280" style="width:100%;max-width:420px">
+  ${[25,50,75,100].map(r => `<polygon points="${sc.map((_, i) => pt(i, r)).join(' ')}" fill="none" stroke="var(--line)"/>`).join('')}
+  <polygon points="${sc.map((s, i) => pt(i, s.score || 0)).join(' ')}" fill="#c9b8f0" fill-opacity=".55" stroke="#8f7cc4" stroke-width="2"/>
+  ${sc.map((s, i) => { const [x, y] = pt(i, 122).split(','); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="13" fill="currentColor">${area(s.a)}</text>`; }).join('')}</svg></section>
+  <section class="card stack">${sc.map((s, i) => `<div><div class="row between"><b>${area(s.a)}</b><span>${s.score === null ? '—' : s.score + '%'}</span></div>${bar(s.score || 0, colors[i])}</div>`).join('')}
+  <p class="muted">${L('Based on the last 7 days of habits in each area, plus this year’s goals. A dash means nothing to measure yet.', 'محسوبة من عادات آخر 7 أيام في كل مجال، مع أهداف هذه السنة. الشرطة تعني لا يوجد ما يُقاس بعد.')}</p></section></div>`;
+};
+
+V.vision = () => head(L('Vision board', 'لوحة الرؤية'), btn('newVision', icon('plus') + L('Add card', 'إضافة بطاقة'))) +
+  `<section class="card center" style="margin-bottom:14px"><div class="muted">${L('This year’s theme', 'شعار هذه السنة')}</div><h2 class="big" style="font-size:1.7rem">${esc(S.vision.phrase || L('Grow gently', 'انمُ برفق'))}</h2>${btn('phrase', L('Change phrase', 'تغيير العبارة'), '', 'alt')}</section>` +
+  (S.vision.items.length ? `<div class="vgrid">${S.vision.items.map((v, i) => `<button class="vitem" data-act="editVision" data-id="${v.id}">${v.img ? `<img src="${v.img}" alt="${esc(v.caption)}">` : `<svg viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice"><rect width="150" height="150" fill="${v.color}"/><circle cx="112" cy="38" r="18" fill="#fff3c4"/><path d="M0 108Q40 74 80 106T150 98V150H0z" fill="#fff" opacity=".55"/><g transform="translate(55 138)">${flower(0, 0, COLORS[(i + 5) % 10], true, 1, '', i)}</g></svg>`}<span>${esc(v.caption)}</span></button>`).join('')}</div>` : empty(L('Add pictures or words of what you are growing toward.', 'أضف صورًا أو كلمات لما تسعى إليه.')));
+
+function noteList() {
+  const q = ui.q.notes.toLowerCase();
+  const list = [...S.notes].filter(n => !q || (n.title + ' ' + n.text).toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated);
+  return list.length ? list.map(n => `<li class="item"><div class="grow"><b>${esc(n.title || L('Untitled', 'بلا عنوان'))}</b><div style="white-space:pre-wrap">${esc(n.text)}</div></div>${ib('editNote', 'edit', L('Edit', 'تعديل'), `data-id="${n.id}"`)}</li>`).join('') : `<li class="muted">${L('No notes found.', 'لا ملاحظات.')}</li>`;
+}
+V.notes = () => head(L('Notes', 'الملاحظات'), btn('newNote', icon('plus') + L('Add note', 'إضافة ملاحظة'))) +
+  `<section class="card stack"><input type="search" data-in="search" data-s="notes" value="${esc(ui.q.notes)}" placeholder="${L('Search notes', 'ابحث في الملاحظات')}" aria-label="${L('Search notes', 'ابحث في الملاحظات')}"><ul class="list" id="results">${noteList()}</ul></section>`;
+
+const QUESTIONS = [['What went well this week?','ما الذي سار جيدًا هذا الأسبوع؟'],['What felt heavy, and what would make it lighter?','ما الذي كان ثقيلًا، وما الذي يخففه؟'],['What are you looking forward to?','ما الذي تتطلع إليه؟']];
+const nextWeek = () => addDays(startOfWeek(today()), 7);
+V.reset = () => {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today(), i - 6)), sleep = logId('sleep'), water = logId('water');
+  const blooms = days.reduce((a, d) => a + Object.keys(S.done[d] || {}).length, 0);
+  const sl = days.map(d => rawVal(sleep, d)).filter(Boolean);
+  const stats = [[L('Blooms', 'الزهور'), blooms], [L('Active days', 'أيام نشطة'), days.filter(d => Object.keys(S.done[d] || {}).length).length + '/7'], [L('Water glasses', 'أكواب الماء'), fmt(days.reduce((a, d) => a + rawVal(water, d), 0))], [L('Avg sleep', 'متوسط النوم'), sl.length ? fmt(Math.round(sl.reduce((a, b) => a + b, 0) / sl.length * 10) / 10) + L('h', ' س') : '—'], [L('Trees', 'الأشجار'), S.focus.trees.filter(t => t.date >= days[0]).length], [L('Spent', 'المصروف'), money(S.money.tx.filter(t => t.type === 'expense' && t.date >= days[0] && t.date <= today()).reduce((a, t) => a + t.amount, 0))]];
+  const r = S.resets[nextWeek()] || {};
+  return head(L('Sunday reset', 'مراجعة الأحد')) + `<section class="card"><h2>${L('Your last 7 days', 'آخر 7 أيام')}</h2><div class="row" style="margin-top:10px">${stats.map(s => `<span class="pill">${s[0]}: ${s[1]}</span>`).join('')}</div></section>
+  <div class="two" style="margin-top:14px"><section class="card stack"><h2>${L('Reflect', 'تأمّل')}</h2>${QUESTIONS.map((q, i) => `<label class="f">${L(q[0], q[1])}<textarea data-in="answer" data-i="${i}" style="min-height:76px">${esc(r.answers?.[i] || '')}</textarea></label>`).join('')}</section>
+  <section class="card stack"><h2>${L('Next week’s top 3', 'أهم 3 للأسبوع القادم')}</h2><p class="muted">${L('From', 'من')} ${fmtDate(nextWeek(), { weekday: 'long', day: 'numeric', month: 'long' })}. ${L('It appears on your Plan screen then.', 'ستظهر حينها في صفحة الخطة.')}</p>${[0,1,2].map(i => `<input data-in="nextTop" data-i="${i}" value="${esc(r.top?.[i] || '')}" aria-label="${L('Priority', 'أولوية')} ${i + 1}" placeholder="${L('Priority', 'أولوية')} ${i + 1}">`).join('')}<p class="muted">${L('Saved as you type.', 'يُحفظ أثناء الكتابة.')}</p></section></div>`;
+};
+
+V.settings = () => {
+  const s = S.settings;
+  const sel = (name, val, opts) => `<select data-ch="set" data-s="${name}">${opts.map(o => `<option value="${o[0]}" ${String(o[0]) === String(val) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+  return head(L('Settings', 'الإعدادات')) + `<div class="two"><section class="card stack">
+  <label class="f">${L('Your name', 'اسمك')}<input data-in="name" value="${esc(s.name)}" maxlength="40"></label>
+  <label class="f">Language / اللغة${sel('lang', s.lang, [['en','English'],['ar','العربية']])}</label>
+  <label class="f">${L('Currency', 'العملة')}${sel('currency', s.currency, ['EGP','USD','EUR','GBP','SAR','AED','KWD'].map(c => [c, c]))}</label>
+  <label class="f">${L('Week starts on', 'بداية الأسبوع')}${sel('weekStart', s.weekStart, [[6, L('Saturday', 'السبت')], [0, L('Sunday', 'الأحد')], [1, L('Monday', 'الاثنين')]])}</label>
+  <label class="f">${L('Night mode', 'الوضع الليلي')}${sel('night', s.night, [['auto', L('Follow device', 'حسب الجهاز')], ['off', L('Off', 'إيقاف')], ['on', L('On', 'تشغيل')]])}</label></section>
+  <section class="card stack"><h2>${L('Your data', 'بياناتك')}</h2><p class="muted">${L('Everything stays on this device. Export a backup now and then, and before clearing browser data.', 'كل شيء يبقى على هذا الجهاز. صدّر نسخة احتياطية من حين لآخر، وقبل مسح بيانات المتصفح.')}</p>
+  ${btn('export', L('Export to file', 'تصدير إلى ملف'))}<label class="btn alt" for="imp" tabindex="0" data-act="pickImport">${L('Import from file', 'استيراد من ملف')}</label><input type="file" id="imp" accept=".json,application/json" data-ch="import" hidden>
+  ${btn('wipe', L('Reset all data', 'مسح كل البيانات'), '', 'alt')}</section></div>`;
+};
+
+/* ============ app shell ============ */
+const NAV = [['today','Today','اليوم'],['habits','Habits','العادات'],['water','Water','الماء'],['sleep','Sleep','النوم'],['plan','Plan','الخطة'],['calendar','Calendar','التقويم'],['goals','Goals','الأهداف'],['journal','Journal','اليوميات'],['money','Money','المال'],['library','Library','المكتبة'],['focus','Focus','التركيز'],['breathe','Breathe','تنفّس'],['balance','Balance','التوازن'],['vision','Vision','الرؤية'],['notes','Notes','الملاحظات'],['reset','Reset','المراجعة'],['settings','Settings','الإعدادات']];
+const justBloomed = new Set();
+const ui = { view: 'today', planDate: '', calDate: '', calMode: 'month', month: '', mood: 1, jdraft: '', jdate: '', q: { journal: '', notes: '' }, focusMin: 25, pattern: 'box', breath: null };
+let day = '', prevFill = {}, toastT;
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+}
+const navBtn = n => `<button class="nav" data-act="go" data-v="${n[0]}" ${ui.view === n[0] ? 'aria-current="page"' : ''} title="${L(n[1], n[2])}">${icon(n[0])}<span>${L(n[1], n[2])}</span></button>`;
+
+function chrome() {
+  const s = S.settings, root = document.documentElement;
+  root.lang = s.lang; root.dir = s.lang === 'ar' ? 'rtl' : 'ltr';
+  const dark = s.night === 'on' || (s.night === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.dataset.theme = dark ? 'dark' : 'light';
+  $('meta[name=theme-color]').content = dark ? '#1e1b2c' : '#fbf6f0';
+  $('#side').innerHTML = NAV.map(navBtn).join('');
+  const main4 = ['today','habits','plan','journal'];
+  $('#bottom').innerHTML = NAV.filter(n => main4.includes(n[0])).map(navBtn).join('') +
+    `<button class="nav" data-act="menu" ${main4.includes(ui.view) ? '' : 'aria-current="page"'}>${icon('more')}<span>${L('More', 'المزيد')}</span></button>`;
+}
+function render() {
+  chrome();
+  const el = document.activeElement, m = $('#main');
+  const focusKey = el && m.contains(el) && el.dataset.act ? ['act','id','d','n','i','m','p'].filter(k => el.dataset[k] != null).map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('') : '';
+  m.innerHTML = V[ui.view]();
+  if (focusKey) $(focusKey, m)?.focus({ preventScroll: true });
+  animateFills();
+  justBloomed.clear();
+}
+/* start each fill at its previous level so the change is animated */
+function animateFills() {
+  const items = [...$$('[data-h]').map(e => [e, 'h' + e.dataset.k, 'height', e.dataset.h + '%', '0%']),
+    ...$$('.bar i').map((e, i) => [e, ui.view + 'b' + i, 'width', e.dataset.w + '%', '0%']),
+    ...$$('[data-y]').map(e => [e, 'water', 'transform', `translateY(${e.dataset.y}px)`, 'translateY(270px)'])];
+  items.forEach(([e, k, prop, val, zero]) => e.style[prop] = prevFill[k] ?? zero);
+  if (items.length) $('#main').offsetHeight;
+  items.forEach(([e, k, prop, val]) => { e.style[prop] = val; prevFill[k] = val; });
+}
+const commit = () => { save(); render(); };
+
+/* ============ dialogs ============ */
+const dlg = () => $('#dlg');
+function openDialog(html) { const d = dlg(); d.innerHTML = html; if (!d.open) d.showModal(); }
+const closeDialog = () => dlg().open && dlg().close();
+function confirmBox(text, yes, onYes) {
+  openDialog(`<div class="stack"><h2>${text}</h2><div class="row" style="justify-content:flex-end">${btn('close', L('Cancel', 'إلغاء'), '', 'alt')}<button class="btn" id="yes">${yes}</button></div></div>`);
+  $('#yes').onclick = () => { closeDialog(); onYes(); };
+}
+/* generic add / edit form */
+function form(title, fields, onSave, onDelete) {
+  const field = f => {
+    const [name, label, type, val, opts] = f;
+    if (type === 'select') return `<label class="f">${label}<select name="${name}">${opts.map(o => `<option value="${o[0]}" ${String(o[0]) === String(val) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+    if (type === 'area') return `<label class="f">${label}<textarea name="${name}">${esc(val)}</textarea></label>`;
+    if (type === 'icons') return `<div class="f"><span class="muted">${label}</span><div class="row">${HABIT_ICONS.map(i => `<button type="button" class="pick" data-choose="${name}" data-val="${i}" aria-label="${i}" aria-pressed="${i === val}">${icon(i)}</button>`).join('')}</div><input type="hidden" name="${name}" value="${val}"></div>`;
+    if (type === 'colors') return `<div class="f"><span class="muted">${label}</span><div class="row">${COLORS.map((c, i) => `<button type="button" class="sw" style="--c:${c}" data-choose="${name}" data-val="${c}" aria-label="${L('Color', 'لون')} ${i + 1}" aria-pressed="${c === val}"></button>`).join('')}</div><input type="hidden" name="${name}" value="${val}"></div>`;
+    if (type === 'days') return `<div class="f"><span class="muted">${label}</span><div class="row">${Array.from({ length: 7 }, (_, i) => (S.settings.weekStart + i) % 7).map(n => `<label class="chip"><input type="checkbox" name="${name}" value="${n}" ${val.includes(n) ? 'checked' : ''}>${new Intl.DateTimeFormat(locale(), { weekday: 'short' }).format(new Date(2026, 0, 4 + n))}</label>`).join('')}</div></div>`;
+    if (type === 'file') return `<label class="f">${label}<input type="file" name="${name}" accept="image/*"></label>`;
+    return `<label class="f">${label}<input name="${name}" type="${type}" value="${esc(val)}" ${type === 'number' ? 'step="any" min="0" inputmode="decimal"' : ''} ${opts || ''}></label>`;
+  };
+  openDialog(`<form class="stack"><h2>${title}</h2>${fields.map(field).join('')}<div class="row between">${onDelete ? `<button type="button" class="btn alt" id="del">${icon('trash')}${L('Delete', 'حذف')}</button>` : '<span></span>'}<div class="row">${btn('close', L('Cancel', 'إلغاء'), 'type="button"', 'alt')}<button class="btn" type="submit">${L('Save', 'حفظ')}</button></div></div></form>`);
+  const f = $('form', dlg());
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const data = new FormData(f), v = {};
+    for (const [name, , type] of fields) v[name] = type === 'days' ? data.getAll(name).map(Number) : data.get(name);
+    if (await onSave(v) !== false) { closeDialog(); commit(); }
+  };
+  if (onDelete) $('#del').onclick = () => confirmBox(L('Delete this?', 'هل تريد الحذف؟'), L('Delete', 'حذف'), () => { onDelete(); commit(); });
+}
+/* add or edit one record in a list */
+function crud(list, id, title, fields, defaults, check) {
+  const item = list.find(x => x.id === id), cur = item || defaults;
+  form(title, fields.map(([n, label, type, opts]) => [n, label, type, cur[n] ?? '', opts]), v => {
+    const msg = check?.(v);
+    if (msg) { toast(msg); return false; }
+    if (item) Object.assign(item, v); else list.push({ ...defaults, ...v, id: uid() });
+  }, item ? () => list.splice(list.indexOf(item), 1) : null);
+}
+const need = k => v => String(v[k]).trim() ? '' : L('Please fill in the name.', 'من فضلك اكتب الاسم.');
+const needDate = (k, d) => v => need(k)(v) || (v[d] ? '' : L('Please pick a date.', 'من فضلك اختر تاريخًا.'));
+const areaOpts = () => Object.keys(AREAS).map(a => [a, area(a)]);
+
+function habitForm(id) {
+  const h = S.habits.find(x => x.id === id);
+  const c = h || { icon: 'leaf', color: COLORS[3], type: 'check', goal: 1, step: 1, area: 'health', days: [0,1,2,3,4,5,6] };
+  form(h ? L('Edit habit', 'تعديل العادة') : L('New habit', 'عادة جديدة'), [
+    ['name', L('Name', 'الاسم'), 'text', h ? hName(h) : '', 'maxlength="40" required'],
+    ['type', L('Type', 'النوع'), 'select', c.type, [['check', L('Done / not yet', 'تم / ليس بعد')], ['counter', L('Counter', 'عدّاد')], ['timer', L('Timer (goal in minutes)', 'مؤقت (الهدف بالدقائق)')], ['pages', L('Pages', 'صفحات')]]],
+    ['goal', L('Daily goal (not used for done / not yet)', 'الهدف اليومي (لا يُستخدم مع تم / ليس بعد)'), 'number', c.goal],
+    ['step', L('Counter step (+ / −)', 'مقدار الزيادة (+ / −)'), 'number', c.step],
+    ['icon', L('Icon', 'الأيقونة'), 'icons', c.icon],
+    ['color', L('Color', 'اللون'), 'colors', c.color],
+    ['days', L('Days', 'الأيام'), 'days', c.days],
+    ['area', L('Life area', 'مجال الحياة'), 'select', c.area, areaOpts()]
+  ], v => {
+    const name = v.name.trim();
+    if (!name || !v.days.length) { toast(L('Add a name and at least one day.', 'أضف اسمًا ويومًا واحدًا على الأقل.')); return false; }
+    v.goal = Math.max(0.5, num(v.goal, 1)); v.step = Math.max(0.5, num(v.step, 1));
+    if (h) {
+      if (name === hName(h)) delete v.name; else { v.name = name; v.nameAr = name; }
+      if (v.type !== h.type) { delete S.timers[h.id]; h.unit = h.unitAr = ''; if (S.log[today()]) delete S.log[today()][h.id]; }
+      Object.assign(h, v);
+      markDone(h, today(), h.type === 'check' ? isDone(h, today()) : rawVal(h.id, today()) >= target(h));
+    } else S.habits.push({ ...v, name, nameAr: name, id: uid(), link: '', unit: '', unitAr: '', created: today() });
+  }, h ? () => { S.habits = S.habits.filter(x => x !== h); delete S.timers[h.id]; } : null);
+}
+function habitDetail(id) {
+  const h = S.habits.find(x => x.id === id);
+  const all = Object.keys(S.done).filter(d => S.done[d][id]).sort();
+  let best = 0, run = 0;
+  if (all.length) for (let d = all[0]; d <= today(); d = addDays(d, 1)) {
+    if (isDone(h, d)) best = Math.max(best, ++run); else if (scheduled(h, d) && d !== today()) run = 0;
+  }
+  openDialog(`<div class="stack"><h2>${esc(hName(h))}</h2><div class="row"><span class="pill">${L('Streak', 'التتابع')}: ${streak(h)}</span><span class="pill">${L('Best', 'الأفضل')}: ${best}</span><span class="pill">${L('Total blooms', 'مجموع الزهور')}: ${all.length}</span></div>
+  ${heatmap([h])}<div class="row between">${btn('close', L('Close', 'إغلاق'), '', 'alt')}${btn('editHabit', icon('edit') + L('Edit', 'تعديل'), `data-id="${h.id}"`)}</div></div>`);
+  const hm = $('.heat', dlg()); hm.scrollLeft = hm.scrollWidth;
+}
+
+/* ============ timers, focus, breathing ============ */
+function stopTimer(id, until = Date.now()) {
+  const t = S.timers[id]; if (!t) return;
+  delete S.timers[id];
+  setVal(id, rawVal(id, t.date) + Math.max(0, until - t.start) / 1000, t.date);
+}
+function finishFocus() {
+  const r = S.focus.run;
+  S.focus.run = null;
+  const end = key(new Date(r.start + r.minutes * 60000));
+  S.focus.trees.push({ date: end, minutes: r.minutes, kind: S.focus.trees.length % 4 });
+  const h = byLink('deep');
+  if (h && h.type === 'timer') setVal(h.id, rawVal(h.id, end) + r.minutes * 60, end);
+  toast(L(`A new tree! +${r.minutes * 2} XP`, `شجرة جديدة! +${r.minutes * 2} XP`));
+  navigator.vibrate?.(200);
+}
+const PATTERNS = { box: [['in',4],['hold',4],['out',4],['rest',4]], 478: [['in',4],['hold',7],['out',8]] };
+const PHASE = { in: ['Breathe in','شهيق'], hold: ['Hold','احبس'], out: ['Breathe out','زفير'], rest: ['Rest','استرح'] };
+function breathStep() {
+  const b = ui.breath, orb = $('#orb');
+  if (!b || !orb) return;
+  const [kind, secs] = PATTERNS[ui.pattern][b.i];
+  if (b.left === 0) {
+    b.left = secs;
+    orb.style.transitionDuration = secs + 's';
+    if (kind === 'in') orb.style.transform = 'scale(1)';
+    if (kind === 'out') orb.style.transform = 'scale(.55)';
+    $('#phase').textContent = L(...PHASE[kind]);
+  }
+  $('#count').textContent = b.left;
+  if (--b.left === 0) b.i = (b.i + 1) % PATTERNS[ui.pattern].length;
+}
+function stopBreath() {
+  const b = ui.breath; if (!b) return;
+  ui.breath = null; clearInterval(b.timer);
+  const secs = Math.round((Date.now() - b.start) / 1000), h = byLink('meditate');
+  if (h && h.type === 'timer' && secs >= 16) { setVal(h.id, rawVal(h.id, today()) + secs); save(); toast(L('Added to Meditation.', 'أُضيف إلى التأمل.')); }
+}
+
+function tick() {
+  const t = today();
+  if (t !== day) { // midnight
+    for (const id in S.timers) {
+      const tm = S.timers[id];
+      if (tm.date < t) {
+        const midnight = parse(addDays(tm.date, 1)); midnight.setHours(0, 0, 0, 0);
+        stopTimer(id, midnight.getTime());
+      }
+    }
+    if (ui.planDate === day) ui.planDate = t;
+    if (ui.calDate === day) ui.calDate = t;
+    if (ui.month === day.slice(0, 7)) ui.month = t.slice(0, 7);
+    if (ui.jdate === day) ui.jdate = '';
+    day = t; commit();
+  }
+  for (const id in S.timers) {
+    const h = S.habits.find(x => x.id === id);
+    if (!h) { delete S.timers[id]; continue; }
+    const v = liveVal(h);
+    $$(`[data-timer="${id}"]`).forEach(e => e.textContent = clock(v));
+    if (v >= target(h) && !isDone(h, t)) { markDone(h, t, true); commit(); toast(L(`${h.name} is in bloom`, `أزهرت ${h.nameAr}`)); }
+  }
+  const r = S.focus.run;
+  if (r) {
+    const left = r.minutes * 60 - (Date.now() - r.start) / 1000;
+    if (left <= 0) { finishFocus(); commit(); }
+    else if (ui.view === 'focus') {
+      $('#focusClock').textContent = clock(Math.ceil(left));
+      $('#grow').setAttribute('transform', `scale(${.25 + (1 - left / (r.minutes * 60)) * .95})`);
+    }
+  }
+}
+
+/* ============ actions ============ */
+function go(v) {
+  if (ui.view === 'breathe') stopBreath();
+  ui.view = v; prevFill = {}; closeDialog();
+  if (location.hash !== '#' + v) history.pushState(null, '', '#' + v);
+  render(); scrollTo(0, 0);
+}
+const habit = e => S.habits.find(x => x.id === e.id);
+const step = (e, dir) => { const h = habit(e); setVal(h.id, rawVal(h.id, today()) + dir * h.step); commit(); };
+const slot = id => {
+  const d = ui.planDate; S.sched[d] ||= [];
+  crud(S.sched[d], id, L('Schedule item', 'موعد في الجدول'), [['time', L('Time', 'الوقت'), 'time'], ['text', L('What', 'ماذا'), 'text']], { time: '09:00', text: '', done: false }, need('text'));
+};
+const eventForm = id => crud(S.events, id, L('Event', 'حدث'), [['title', L('Title', 'العنوان'), 'text'], ['date', L('Date', 'التاريخ'), 'date'], ['time', L('Time (optional)', 'الوقت (اختياري)'), 'time'], ['color', L('Color', 'اللون'), 'colors']], { title: '', date: ui.calDate, time: '', color: COLORS[2] }, needDate('title', 'date'));
+const goalForm = id => crud(S.goals, id, L('Goal', 'هدف'), [['title', L('Goal', 'الهدف'), 'text'], ['cur', L('Progress so far', 'التقدم الحالي'), 'number'], ['target', L('Target', 'المستهدف'), 'number'], ['year', L('Year', 'السنة'), 'number'], ['area', L('Life area', 'مجال الحياة'), 'select', areaOpts()]], { title: '', cur: 0, target: 100, year: new Date().getFullYear(), area: 'health' }, v => { v.cur = num(v.cur); v.target = num(v.target); v.year = num(v.year, new Date().getFullYear()); return need('title')(v) || (v.target > 0 ? '' : L('Target must be above zero.', 'المستهدف يجب أن يكون أكبر من صفر.')); });
+const cdForm = id => crud(S.countdowns, id, L('Countdown', 'عد تنازلي'), [['title', L('Trip or event', 'رحلة أو مناسبة'), 'text'], ['date', L('Date', 'التاريخ'), 'date']], { title: '', date: addDays(today(), 30) }, needDate('title', 'date'));
+function txForm(id) {
+  const def = ui.month === today().slice(0, 7) ? today() : ui.month + '-01';
+  const before = S.money.tx.length;
+  crud(S.money.tx, id, L('Money entry', 'قيد مالي'), [['type', L('Type', 'النوع'), 'select', [['expense', L('Expense', 'مصروف')], ['income', L('Income', 'دخل')]]], ['amount', L('Amount', 'المبلغ') + ` (${S.settings.currency})`, 'number'], ['cat', L('Category', 'الفئة'), 'text'], ['note', L('Note', 'ملاحظة'), 'text'], ['date', L('Date', 'التاريخ'), 'date']], { type: 'expense', amount: '', cat: '', note: '', date: def }, v => {
+    v.amount = num(v.amount);
+    if (!(v.amount > 0) || !v.date) return L('Enter an amount and a date.', 'أدخل المبلغ والتاريخ.');
+    const ns = byLink('nospend'); // an expense means that day was not a no-spend day
+    if (v.type === 'expense' && ns && isDone(ns, v.date)) { markDone(ns, v.date, false); if (S.log[v.date]) S.log[v.date][ns.id] = 0; }
+    return '';
+  });
+}
+function bookPages(b, to) {
+  const next = Math.max(0, Math.min(b.total, Math.round(to))), delta = next - b.pages;
+  b.pages = next;
+  const id = logId('read');
+  setVal(id, rawVal(id, today()) + delta);
+}
+const bookForm = id => crud(S.books, id, L('Book', 'كتاب'), [['title', L('Title', 'العنوان'), 'text'], ['author', L('Author', 'المؤلف'), 'text'], ['total', L('Total pages', 'عدد الصفحات'), 'number'], ['pages', L('Already read', 'المقروء سابقًا'), 'number'], ['color', L('Cover color', 'لون الغلاف'), 'colors']], { title: '', author: '', total: 200, pages: 0, color: COLORS[1] }, v => { v.total = Math.round(num(v.total)); v.pages = Math.max(0, Math.min(v.total, Math.round(num(v.pages)))); return need('title')(v) || (v.total > 0 ? '' : L('Enter the total pages.', 'أدخل عدد الصفحات.')); });
+const noteForm = id => crud(S.notes, id, L('Note', 'ملاحظة'), [['title', L('Title', 'العنوان'), 'text'], ['text', L('Note', 'النص'), 'area']], { title: '', text: '', updated: Date.now() }, v => { v.updated = Date.now(); return (v.title + v.text).trim() ? '' : L('The note is empty.', 'الملاحظة فارغة.'); });
+const entryForm = id => crud(S.journal, id, L('Entry', 'تدوينة'), [['date', L('Date', 'التاريخ'), 'date'], ['mood', L('Mood', 'المزاج'), 'select', MOODS.map((m, i) => [i, L(m[1], m[2])])], ['text', L('Entry', 'النص'), 'area']], {}, v => { v.mood = num(v.mood); return v.date ? '' : L('Please pick a date.', 'من فضلك اختر تاريخًا.'); });
+
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+function visionForm(id) {
+  const item = S.vision.items.find(x => x.id === id);
+  form(L('Vision card', 'بطاقة رؤية'), [['caption', L('Caption', 'التعليق'), 'text', item?.caption || ''], ['file', L('Picture from your device (optional)', 'صورة من جهازك (اختياري)'), 'file'], ['color', L('Color if no picture', 'اللون إن لم توجد صورة'), 'colors', item?.color || COLORS[2]]], async v => {
+    let img = item?.img || '';
+    if (v.file && v.file.size) { try { img = await shrink(v.file); } catch (e) { toast(L('That picture could not be read.', 'تعذّرت قراءة الصورة.')); return false; } }
+    if (!img && !v.caption.trim()) { toast(L('Add a caption or a picture.', 'أضف تعليقًا أو صورة.')); return false; }
+    const rec = { caption: v.caption, color: v.color, img };
+    if (item) Object.assign(item, rec); else S.vision.items.push({ ...rec, id: uid() });
+  }, item ? () => S.vision.items.splice(S.vision.items.indexOf(item), 1) : null);
+}
+const askNumber = (title, val, fn) => form(title, [['n', title, 'number', val]], v => { if (v.n === '') return false; fn(Math.max(0, num(v.n))); });
+
+const ACT = {
+  go: e => go(e.v),
+  menu: () => openDialog(`<div class="stack"><div class="menu">${NAV.map(navBtn).join('')}</div>${btn('close', L('Close', 'إغلاق'), '', 'alt')}</div>`),
+  close: closeDialog,
+  toggle: e => { const h = habit(e); setVal(h.id, isDone(h, today()) ? 0 : 1); commit(); },
+  inc: e => step(e, 1),
+  dec: e => step(e, -1),
+  setval: e => { const h = habit(e), timer = h.type === 'timer'; askNumber(timer ? L('Minutes today', 'دقائق اليوم') : L('Amount today', 'كمية اليوم'), timer ? Math.floor(liveVal(h) / 60) : rawVal(h.id, today()), n => { delete S.timers[h.id]; setVal(h.id, timer ? n * 60 : n); }); },
+  timer: e => { if (S.timers[e.id]) stopTimer(e.id); else S.timers[e.id] = { start: Date.now(), date: today() }; commit(); },
+  newHabit: () => habitForm(),
+  editHabit: e => habitForm(e.id),
+  detail: e => habitDetail(e.id),
+  water: e => { const id = logId('water'); setVal(id, rawVal(id, today()) + +e.n); commit(); },
+  newSlot: () => slot(), editSlot: e => slot(e.id),
+  calMode: e => { ui.calMode = e.m; render(); },
+  calStep: e => {
+    const d = parse(ui.calDate);
+    if (ui.calMode === 'week') ui.calDate = addDays(ui.calDate, 7 * e.n);
+    else ui.calDate = key(new Date(d.getFullYear(), d.getMonth() + +e.n, 1, 12));
+    render();
+  },
+  pickDay: e => { ui.calDate = e.d; render(); },
+  pastToggle: e => { const h = habit(e), d = ui.calDate, on = !isDone(h, d); (S.log[d] ||= {})[h.id] = on ? target(h) : 0; markDone(h, d, on); if (d < h.created) h.created = d; commit(); },
+  newEvent: () => eventForm(), editEvent: e => eventForm(e.id),
+  newGoal: () => goalForm(), editGoal: e => goalForm(e.id),
+  goalStep: e => { const g = S.goals.find(x => x.id === e.id); g.cur = Math.min(g.target, g.cur + 1); commit(); },
+  newCd: () => cdForm(), editCd: e => cdForm(e.id),
+  mood: e => { ui.mood = +e.i; render(); },
+  saveEntry: () => {
+    if (!ui.jdraft.trim() && !confirm(L('Save just the mood, with no words?', 'حفظ المزاج فقط دون كلمات؟'))) return;
+    const date = ui.jdate || today();
+    S.journal.push({ id: uid(), date, mood: ui.mood, text: ui.jdraft.trim() });
+    const h = byLink('journal'); if (h && h.type === 'check') setVal(h.id, 1, date);
+    ui.jdraft = ''; commit(); toast(L('Saved.', 'تم الحفظ.'));
+  },
+  editEntry: e => entryForm(e.id),
+  budget: () => askNumber(L('Monthly budget', 'ميزانية الشهر') + ` (${S.settings.currency})`, S.money.budgets[ui.month] || '', n => S.money.budgets[ui.month] = n),
+  newTx: () => txForm(), editTx: e => txForm(e.id),
+  newBook: () => bookForm(), editBook: e => bookForm(e.id),
+  page: e => { const b = S.books.find(x => x.id === e.id); bookPages(b, b.pages + +e.n); commit(); },
+  pageSet: e => { const b = S.books.find(x => x.id === e.id); askNumber(L('Current page', 'الصفحة الحالية'), b.pages, n => bookPages(b, n)); },
+  focusMin: e => { ui.focusMin = +e.m; render(); },
+  focusStart: () => { S.focus.run = { start: Date.now(), minutes: ui.focusMin }; commit(); },
+  focusStop: () => confirmBox(L('Stop this session? You can plant again any time.', 'إيقاف الجلسة؟ يمكنك الزرع من جديد في أي وقت.'), L('Stop', 'إيقاف'), () => { S.focus.run = null; commit(); }),
+  pattern: e => { stopBreath(); ui.pattern = e.p; render(); },
+  breathe: () => {
+    if (ui.breath) { stopBreath(); render(); return; }
+    ui.breath = { i: 0, left: 0, start: Date.now() }; render();
+    breathStep(); ui.breath.timer = setInterval(breathStep, 1000);
+  },
+  newVision: () => visionForm(), editVision: e => visionForm(e.id),
+  phrase: () => form(L('This year’s theme', 'شعار هذه السنة'), [['p', L('Phrase', 'العبارة'), 'text', S.vision.phrase, 'maxlength="80"']], v => { S.vision.phrase = v.p.trim(); }),
+  newNote: () => noteForm(), editNote: e => noteForm(e.id),
+  export: () => {
+    const blob = new Blob([JSON.stringify({ app: 'BloomDay', exported: new Date().toISOString(), data: S }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bloomday-${today()}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(L('Backup file saved to Downloads.', 'حُفظ ملف النسخة في التنزيلات.'));
+  },
+  pickImport: () => {},
+  wipe: () => confirmBox(L('Erase everything on this device? Export first if you want a copy.', 'مسح كل شيء من هذا الجهاز؟ صدّر نسخة أولًا إن أردت.'), L('Erase', 'مسح'), () => { const lang = S.settings.lang; S = seed(); S.settings.lang = lang; prevFill = {}; commit(); })
+};
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-choose]');
+  if (c) {
+    $$(`[data-choose="${c.dataset.choose}"]`, dlg()).forEach(b => b.setAttribute('aria-pressed', b === c));
+    $(`input[name="${c.dataset.choose}"]`, dlg()).value = c.dataset.val;
+    return;
+  }
+  const b = e.target.closest('[data-act]');
+  if (b) ACT[b.dataset.act]?.(b.dataset);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.matches('label[for=imp]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#imp').click(); }
+});
+
+/* typing: save without redrawing, so the cursor stays put */
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset.in; if (!k) return;
+  const v = el.value, i = +el.dataset.i;
+  if (k === 'topText') { const t = S.top[ui.planDate] ||= []; t[i] = { done: false, ...t[i], t: v }; save(); }
+  if (k === 'name') { S.settings.name = v; save(); }
+  if (k === 'jdraft') ui.jdraft = v;
+  if (k === 'search') { ui.q[el.dataset.s] = v; $('#results').innerHTML = el.dataset.s === 'journal' ? journalList() : noteList(); }
+  if (k === 'answer' || k === 'nextTop') { const r = S.resets[nextWeek()] ||= {}; (r[k === 'answer' ? 'answers' : 'top'] ||= [])[i] = v; save(); }
+  if (k === 'sleep') $('#sleepVal').textContent = `${fmt(+v)} ${L('h', 'س')}`;
+});
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if (el.dataset.in === 'sleep') { setVal(logId('sleep'), +el.value); commit(); $('.moon')?.focus(); return; }
+  const k = el.dataset.ch; if (!k) return;
+  if (k === 'planDate') { ui.planDate = el.value || today(); render(); }
+  if (k === 'month') { ui.month = el.value || today().slice(0, 7); render(); }
+  if (k === 'jdate') ui.jdate = el.value;
+  if (k === 'topDone') { const t = S.top[ui.planDate] ||= [], i = +el.dataset.i; t[i] = { t: '', ...t[i], done: el.checked }; commit(); }
+  if (k === 'slotDone') { S.sched[ui.planDate].find(x => x.id === el.dataset.id).done = el.checked; commit(); }
+  if (k === 'set') { const n = el.dataset.s; S.settings[n] = n === 'weekStart' ? +el.value : el.value; commit(); }
+  if (k === 'import') {
+    const file = el.files[0]; el.value = '';
+    if (!file) return;
+    try {
+      const j = JSON.parse(await file.text());
+      if (j.app !== 'BloomDay' || !j.data || !Array.isArray(j.data.habits)) throw 0;
+      const next = normalize(j.data);
+      confirmBox(L('Replace everything on this device with this backup?', 'استبدال كل ما على هذا الجهاز بهذه النسخة؟'), L('Replace', 'استبدال'), () => { S = next; prevFill = {}; commit(); toast(L('Backup restored.', 'تم استرجاع النسخة.')); });
+    } catch (err) { toast(L('That is not a BloomDay backup file.', 'هذا ليس ملف نسخة من BloomDay.')); }
+  }
+});
+
+async function start() {
+  const stored = await Store.load();
+  S = stored ? normalize(stored) : seed();
+  if (!stored) save();
+  day = ui.planDate = ui.calDate = today(); ui.month = day.slice(0, 7);
+  const fromHash = () => location.hash.slice(1);
+  if (V[fromHash()]) ui.view = fromHash();
+  addEventListener('popstate', () => { if (ui.view === 'breathe') stopBreath(); closeDialog(); ui.view = V[fromHash()] ? fromHash() : 'today'; prevFill = {}; render(); });
+  if (S.focus.run && Date.now() >= S.focus.run.start + S.focus.run.minutes * 60000) { finishFocus(); save(); }
+  render();
+  tick(); setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (!dlg().open && ui.view === 'today') render(); } });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => render());
+  let wide = innerWidth < 700;
+  addEventListener('resize', () => { if ((innerWidth < 700) !== wide) { wide = !wide; if (ui.view === 'today') render(); } });
+  navigator.storage?.persist?.();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+start();
+</script>
+</body>
+</html>
